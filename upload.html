@@ -1,1301 +1,942 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>স্মৃতির দেয়াল — নতুন তথ্য যোগ করুন</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#713b42">
+<title>স্মৃতির দেয়াল — স্মৃতি সংরক্ষণ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-*{
-  box-sizing:border-box;
+:root{
+ --bg:#f8f3e9;--paper:#fffdf8;--ink:#342a29;--muted:#827571;
+ --primary:#713b42;--primary2:#92545a;--gold:#c69b62;
+ --line:#eadfd2;--green:#426b58;--danger:#b44c4c;
+ --shadow:0 12px 35px rgba(76,48,40,.09)
 }
-
-body{
-  margin:0;
-  font-family:Arial,"Noto Sans Bengali",sans-serif;
-  background:#f5f7fa;
-  color:#172033;
-}
-
-.container{
-  max-width:760px;
-  margin:30px auto;
-  padding:15px;
-}
-
-.card{
-  background:#fff;
-  border-radius:18px;
-  padding:25px;
-  box-shadow:0 8px 30px rgba(0,0,0,.08);
-}
-
-h1{
-  text-align:center;
-  margin:0 0 8px;
-  font-size:28px;
-}
-
-.subtitle{
-  text-align:center;
-  color:#687386;
-  margin-bottom:25px;
-  line-height:1.6;
-}
-
-.notice{
-  background:#fff8e6;
-  border:1px solid #f0d98a;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:22px;
-  line-height:1.7;
-  font-size:14px;
-}
-
-.step{
-  display:none;
-}
-
-.step.active{
-  display:block;
-}
-
-.step-title{
-  font-size:20px;
-  font-weight:700;
-  margin-bottom:18px;
-}
-
-label{
-  display:block;
-  margin-top:16px;
-  margin-bottom:7px;
-  font-weight:600;
-}
-
-input,
-select{
-  width:100%;
-  padding:13px 14px;
-  border:1px solid #d8dde6;
-  border-radius:10px;
-  font-size:15px;
-  outline:none;
-  background:#fff;
-}
-
-input:focus,
-select:focus{
-  border-color:#5267ff;
-}
-
-.radio-group{
-  display:flex;
-  gap:20px;
-  margin-top:10px;
-}
-
-.radio-group label{
-  font-weight:500;
-  margin:0;
-}
-
-.radio-group input{
-  width:auto;
-}
-
-button{
-  width:100%;
-  padding:14px;
-  margin-top:22px;
-  border:0;
-  border-radius:11px;
-  background:#253cff;
-  color:#fff;
-  font-size:16px;
-  font-weight:700;
-  cursor:pointer;
-}
-
-button:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-}
-
-.secondary{
-  background:#eef1f6;
-  color:#172033;
-}
-
-.preview{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-top:15px;
-}
-
-.preview img{
-  width:100%;
-  height:120px;
-  object-fit:cover;
-  border-radius:10px;
-}
-
-.id-box{
-  background:#eef3ff;
-  border:1px solid #ccd6ff;
-  padding:15px;
-  border-radius:12px;
-  margin-top:18px;
-}
-
-.id-box strong{
-  font-size:20px;
-  letter-spacing:1px;
-}
-
-.private-box{
-  background:#f1f5f9;
-  padding:15px;
-  border-radius:12px;
-  margin-top:18px;
-  line-height:1.6;
-}
-
-.warning{
-  background:#fff1f1;
-  border:1px solid #ffcaca;
-  color:#9b2226;
-  padding:14px;
-  border-radius:10px;
-  margin-top:18px;
-  line-height:1.6;
-}
-
-.storage-box{
-  background:#f7f8ff;
-  border:1px solid #dce1ff;
-  padding:15px;
-  border-radius:12px;
-  margin-top:18px;
-}
-
-.storage-label{
-  margin-top:0;
-}
-
-.storage-help{
-  color:#687386;
-  font-size:13px;
-  line-height:1.5;
-  margin-top:8px;
-}
-
-.progress-box{
-  margin-top:25px;
-  display:none;
-}
-
-.progress-text{
-  text-align:center;
-  margin-bottom:10px;
-  font-weight:600;
-}
-
-.progress-bar{
-  height:10px;
-  background:#e5e7eb;
-  border-radius:20px;
-  overflow:hidden;
-}
-
-.progress-fill{
-  height:100%;
-  width:0%;
-  background:#253cff;
-  transition:width .3s;
-}
-
-.loading{
-  text-align:center;
-  padding:25px 10px;
-}
-
-.spinner{
-  width:42px;
-  height:42px;
-  border:4px solid #e1e5ee;
-  border-top-color:#253cff;
-  border-radius:50%;
-  animation:spin .8s linear infinite;
-  margin:0 auto 15px;
-}
-
-@keyframes spin{
-  to{
-    transform:rotate(360deg)
-  }
-}
-
-.success{
-  text-align:center;
-  padding:20px 5px;
-}
-
-.success-icon{
-  font-size:55px;
-}
-
-.final-id{
-  font-size:25px;
-  font-weight:800;
-  letter-spacing:2px;
-  background:#eef3ff;
-  padding:15px;
-  border-radius:12px;
-  margin:20px 0;
-}
-
-.small{
-  color:#687386;
-  font-size:13px;
-  line-height:1.6;
-}
-
-@media(max-width:500px){
-
-  .card{
-    padding:18px;
-  }
-
-  .preview{
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .preview img{
-    height:110px;
-  }
-
-}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{width:min(100%,650px);margin:auto;padding:18px 15px 45px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--primary);color:white;font-size:23px;box-shadow:0 6px 15px #713b4230}
+.brand h1{font-size:20px;margin:0;font-weight:700}
+.brand small{color:var(--muted);font-size:12px}
+.top-tag{font-size:11px;color:var(--primary);background:#f0e2dc;padding:7px 11px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#713b42,#92545a);border-radius:23px;padding:23px 21px;color:white;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:19px}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff25;border-radius:50%;right:-65px;top:-75px;box-shadow:0 0 0 25px #ffffff09,0 0 0 50px #ffffff06}
+.hero h2{font-size:24px;margin:0 0 5px}
+.hero p{font-size:13px;line-height:1.7;margin:0;color:#f4e8e5;max-width:90%}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:19px;margin-bottom:15px;box-shadow:var(--shadow)}
+.section-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;margin:0 0 15px}
+.section-title span{width:30px;height:30px;border-radius:10px;background:#f2e7df;display:grid;place-items:center}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#f0e8df;padding:5px;border-radius:14px;margin-bottom:16px}
+.tab{border:0;background:transparent;border-radius:10px;padding:10px 4px;color:var(--muted);font-weight:600;font-size:13px}
+.tab.active{background:var(--primary);color:white;box-shadow:0 3px 9px #713b4230}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#554744}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fffefa;border-radius:12px;padding:12px 13px;outline:none;color:var(--ink);transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary2);box-shadow:0 0 0 3px #92545a15}
+.field textarea{resize:vertical;min-height:90px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.hint{font-size:11px;color:var(--muted);margin-top:5px}
+.btn{border:0;border-radius:13px;padding:13px 16px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--primary);color:white;width:100%}
+.btn-primary:active{transform:scale(.985)}
+.btn-secondary{background:#f0e5dc;color:var(--primary)}
+.btn-outline{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn-danger{background:#f9e8e6;color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.notice{padding:11px 13px;border-radius:12px;background:#f4eee5;color:#65564e;font-size:12px;line-height:1.7;margin-bottom:13px}
+.notice.green{background:#eaf3ec;color:#426b58}
+.notice.red{background:#faece9;color:#a44742}
+.upload-box{border:1.5px dashed #cbb6a7;background:#fcf8f1;border-radius:15px;padding:16px;text-align:center}
+.upload-box strong{display:block;font-size:14px}
+.upload-box small{color:var(--muted);font-size:11px}
+.upload-buttons{display:flex;gap:8px;margin-top:12px}
+.upload-buttons label{flex:1;background:#efe3da;color:var(--primary);border-radius:10px;padding:10px 5px;font-size:12px;font-weight:700;cursor:pointer}
+.upload-buttons input{display:none}
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.preview-item{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eee}
+.preview-item img{width:100%;height:100%;object-fit:cover}
+.remove-photo{position:absolute;right:5px;top:5px;border:0;border-radius:50%;width:25px;height:25px;color:white;background:#0009;font-size:15px}
+.photo-count{font-size:11px;color:var(--muted);margin-top:8px}
+.person-summary{display:flex;align-items:center;gap:12px;padding:12px;background:#f8f1e9;border-radius:14px;margin-bottom:13px}
+.avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#eadbd0}
+.person-summary h3{margin:0;font-size:16px}
+.person-summary small{color:var(--muted);font-size:11px}
+.memory-item{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}
+.memory-item p{font-size:13px;white-space:pre-wrap;margin:0 0 8px}
+.memory-photos{display:flex;gap:7px;overflow-x:auto}
+ .memory-photos img{width:75px;height:75px;object-fit:cover;border-radius:9px}
+/* Drive photo gallery */
+.drive-gallery{margin:14px 0 20px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fffaf4}
+.drive-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.drive-gallery-head h3{font-size:16px;margin:0}
+.drive-gallery-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.drive-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.drive-photo{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
+.drive-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#eee;cursor:zoom-in}
+.drive-photo-meta{padding:7px}
+.drive-photo-name{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.drive-photo button{width:100%;border:0;border-radius:8px;padding:7px 4px;background:#f0e5dc;color:var(--primary);font-size:10px;font-weight:700}
+.drive-photo button:disabled{opacity:.55}
+.gallery-empty{font-size:12px;line-height:1.7;color:var(--muted);padding:12px;background:#f7f0e8;border-radius:11px}
+.login-option{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);margin:10px 0 14px}.login-option input{accent-color:var(--primary);width:17px;height:17px}
+.step-note{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#f6eee6;border-radius:12px;margin:0 0 14px;font-size:12px;color:#66544b}.step-dot{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none;font-weight:700}
+@media(max-width:360px){.drive-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.progress-wrap{height:7px;background:#eee4dc;border-radius:10px;overflow:hidden;margin:12px 0 5px}
+.progress-bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+.progress-text{text-align:center;font-size:12px;color:var(--muted)}
+.footer{text-align:center;color:#9b8d83;font-size:11px;padding:15px}
+.modal-backdrop{position:fixed;inset:0;background:#24181680;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,400px);background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 20px 60px #0003;animation:pop .2s ease}
+@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 8px;font-size:19px}
+.modal p{font-size:13px;color:var(--muted);line-height:1.7}
+.loader{width:34px;height:34px;border:3px solid #eadfd2;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-screen{position:fixed;inset:0;background:#fffdf8ed;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
+.loading-screen.show{display:flex}
+.loading-inner{width:min(100%,300px)}
+.loading-inner p{font-size:13px;color:var(--muted)}
+.id-box{background:#f4eee6;border:1px dashed #c7aa91;padding:13px;border-radius:12px;text-align:center;font-size:22px;font-weight:700;letter-spacing:2px;color:var(--primary);margin:12px 0}
+@media(max-width:420px){.app{padding:13px 11px 35px}.card{padding:15px}.grid2{gap:8px}.hero{padding:20px 17px}.hero h2{font-size:21px}}
 </style>
 </head>
 
 <body>
+<div class="app">
+<header class="top">
+ <div class="brand">
+  <div class="brand-icon">❀</div>
+  <div><h1>স্মৃতির দেয়াল</h1><small>স্মৃতি থাকুক যত্নে, গল্প থাকুক অমলিন</small></div>
+ </div>
+ <div class="top-tag">MEMORY ARCHIVE</div>
+</header>
 
-<div class="container">
+<section class="hero">
+ <h2>আপনার স্মৃতি সংরক্ষণ করুন</h2>
+ <p>প্রিয় মানুষ, পুরোনো ছবি ও জীবনের গল্পগুলো হারিয়ে যেতে দেবেন না। নিজের জন্য একটি স্মৃতির ঠিকানা তৈরি করুন।</p>
+</section>
 
-<div class="card">
+<section class="card">
+ <div class="tabs">
+  <button class="tab active" data-mode="create">নতুন তৈরি</button>
+  <button class="tab" data-mode="access">স্মৃতি যোগ</button>
+  <button class="tab" data-mode="update">তথ্য পরিবর্তন</button>
+ </div>
 
-<h1>স্মৃতির দেয়াল</h1>
+<!-- CREATE -->
+<div id="createPanel">
+ <h3 class="section-title"><span>✦</span> নতুন ব্যক্তির প্রোফাইল</h3>
+ <div class="notice">নতুন প্রোফাইল তৈরি হলে একটি Person ID দেওয়া হবে। ID ও PIN নিরাপদে সংরক্ষণ করুন।</div>
 
-<div class="subtitle">
-একজন মানুষের স্মৃতি সংরক্ষণে তথ্য যোগ করুন
+ <div class="field"><label>ব্যক্তির নাম *</label><input id="c_name" placeholder="সম্পূর্ণ নাম"></div>
+ <div class="field"><label>পিতার নাম *</label><input id="c_father" placeholder="পিতার নাম"></div>
+ <div class="grid2">
+  <div class="field"><label>গ্রাম *</label><input id="c_village" placeholder="গ্রাম"></div>
+  <div class="field"><label>উপজেলা *</label><input id="c_upazilla" placeholder="উপজেলা"></div>
+ </div>
+ <div class="field"><label>জেলা *</label><input id="c_zilla" placeholder="জেলা"></div>
+ <div class="grid2">
+  <div class="field"><label>জন্ম তারিখ *</label><input id="c_dob" type="date"></div>
+  <div class="field"><label>লিঙ্গ</label><select id="c_gender"><option value="">নির্বাচন করুন</option><option>পুরুষ</option><option>নারী</option><option>অন্যান্য</option></select></div>
+ </div>
+ <div class="field"><label>বর্তমান অবস্থা</label><select id="c_status" onchange="toggleDeath('c')"><option value="alive">জীবিত</option><option value="deceased">মৃত</option></select></div>
+ <div class="field hidden" id="c_death_wrap"><label>মৃত্যুর তারিখ</label><input id="c_death" type="date"></div>
+
+ <div class="step-note"><span class="step-dot">১</span><span>প্রথমে ব্যক্তির তথ্য ও PIN দিন। পরের ধাপে ছবিগুলো যোগ করে সেখান থেকে Avatar নির্বাচন করতে পারবেন।</span></div>
+ <div class="field"><label>নতুন PIN *</label><input id="c_pin" type="password" inputmode="numeric" maxlength="12" placeholder="৪–১২ সংখ্যার PIN"></div>
+ <div class="field"><label>PIN আবার লিখুন *</label><input id="c_pin2" type="password" inputmode="numeric" maxlength="12" placeholder="একই PIN লিখুন"></div>
+ <div class="field"><label>প্রথম স্মৃতির লেখা (ঐচ্ছিক)</label><textarea id="c_memory_text" placeholder="এই মানুষটির সম্পর্কে কিছু লিখুন..."></textarea></div>
+
+ <div class="field">
+  <label>প্রথম স্মৃতির ছবি (ঐচ্ছিক)</label>
+  <div class="upload-box">
+   <strong>ব্যক্তির ছবি নির্বাচন করুন</strong><small>সর্বোচ্চ ১০টি ছবি, প্রতিটি সর্বোচ্চ ৬ MB। এগুলো থেকে পরে Avatar বেছে নিতে পারবেন।</small>
+   <div class="upload-buttons">
+    <label>📷 ক্যামেরা<input id="c_mem_camera" type="file" accept="image/*" capture="environment"></label>
+    <label>🖼️ গ্যালারি<input id="c_mem_files" type="file" accept="image/*" multiple></label>
+   </div>
+   <div class="preview-grid" id="c_mem_preview"></div>
+   <div class="photo-count" id="c_mem_count">কোনো ছবি নির্বাচন করা হয়নি</div>
+  </div>
+ </div>
+ <button class="btn btn-primary" id="createBtn" onclick="createPerson()">ধাপ ১: প্রোফাইল তৈরি ও ছবি সংরক্ষণ →</button>
+ <div id="createResult" class="hidden" style="margin-top:18px">
+  <div class="notice green">প্রোফাইল তৈরি হয়েছে। নিচের ছবিগুলোর যেকোনো একটি Avatar হিসেবে নির্বাচন করুন।</div>
+  <div id="createSummary"></div>
+  <div id="driveGalleryCreate" class="drive-gallery"><div class="gallery-empty">আপনার ছবিগুলো প্রস্তুত করা হচ্ছে…</div></div>
+  <button class="btn btn-secondary" style="width:100%;margin-top:10px" onclick="openAccessAfterCreate()">সম্পন্ন — আমার স্মৃতিতে যান</button>
+ </div>
 </div>
 
-<div class="notice">
+<!-- ACCESS -->
+<div id="accessPanel" class="hidden">
+ <h3 class="section-title"><span>＋</span> আগের প্রোফাইলে প্রবেশ</h3>
+ <div class="notice">আপনার Person ID ও PIN দিয়ে প্রবেশ করুন।</div>
+ <div class="field"><label>Person ID</label><input id="a_id" placeholder="আপনার Person ID"></div>
+ <div class="field"><label>PIN</label><input id="a_pin" type="password" inputmode="numeric" maxlength="12" placeholder="আপনার PIN"></div>
+ <label class="login-option"><input id="rememberLogin" type="checkbox" checked> এই ডিভাইসে লগইন সংরক্ষণ করুন (পরেরবার স্বয়ংক্রিয় প্রবেশ)</label>
+ <button class="btn btn-primary" onclick="verifyPerson()">প্রবেশ করুন →</button>
 
-<b>গুরুত্বপূর্ণ সতর্কতা:</b><br>
-
-অনুগ্রহ করে শুধুমাত্র সঠিক ও যাচাই করা তথ্য প্রদান করুন।
-ভুল নাম, পরিচয়, জন্মতারিখ, মৃত্যুর তথ্য বা অন্য কোনো বিভ্রান্তিকর তথ্য প্রদান করবেন না।
-প্রয়োজনে পরিবারের সদস্যদের কাছ থেকে তথ্য যাচাই করে তারপর জমা দিন।
-
-<br><br>
-
-জমা দেওয়ার পর তথ্য ও ছবিগুলো <b>AI Review System</b> দ্বারা পর্যালোচনা করা হবে।
-অনুমোদিত হলে তথ্য স্মৃতির দেয়ালে প্রকাশ করা হবে।
-
+ <div id="accessResult" class="hidden" style="margin-top:17px">
+  <div id="personSummary"></div>
+  <div id="driveGalleryAccess" class="drive-gallery">
+   <div class="drive-gallery-head"><h3>🖼️ আপনার আপলোড করা ছবি</h3><span class="drive-gallery-count">লোড হচ্ছে…</span></div>
+   <div class="gallery-empty">আপনার ছবিগুলো খোঁজা হচ্ছে…</div>
+  </div>
+  <h3 class="section-title" style="margin-top:18px"><span>♡</span> আগের স্মৃতিগুলো</h3>
+  <div id="oldMemories"></div>
+  <h3 class="section-title" style="margin-top:18px"><span>✧</span> নতুন স্মৃতি যোগ করুন</h3>
+  <div class="field"><label>স্মৃতির লেখা</label><textarea id="a_memory_text" placeholder="নতুন স্মৃতির গল্প লিখুন..."></textarea></div>
+  <div class="field">
+   <label>ছবি নির্বাচন</label>
+   <div class="upload-box">
+    <strong>নতুন ছবি যুক্ত করুন</strong><small>সর্বোচ্চ ১০টি, প্রতিটি ৬ MB</small>
+    <div class="upload-buttons">
+     <label>📷 ক্যামেরা<input id="a_mem_camera" type="file" accept="image/*" capture="environment"></label>
+     <label>🖼️ গ্যালারি<input id="a_mem_files" type="file" accept="image/*" multiple></label>
+    </div>
+    <div class="preview-grid" id="a_mem_preview"></div>
+    <div class="photo-count" id="a_mem_count">কোনো ছবি নির্বাচন করা হয়নি</div>
+   </div>
+  </div>
+  <button class="btn btn-primary" onclick="addMemory()">স্মৃতি সংরক্ষণ করুন →</button>
+ </div>
 </div>
 
+<!-- UPDATE -->
+<div id="updatePanel" class="hidden">
+ <h3 class="section-title"><span>✎</span> প্রোফাইল পরিবর্তন</h3>
+ <div class="notice">Person ID ও PIN দিয়ে প্রবেশের পর প্রোফাইলের তথ্য, Avatar এবং PIN পরিবর্তন করতে পারবেন।</div>
+ <div class="field"><label>Person ID</label><input id="u_id" placeholder="Person ID"></div>
+ <div class="field"><label>বর্তমান PIN</label><input id="u_pin" type="password" inputmode="numeric" maxlength="12" placeholder="বর্তমান PIN"></div>
+ <button class="btn btn-secondary" style="width:100%;margin-bottom:16px" onclick="loadUpdateProfile()">প্রোফাইল লোড করুন</button>
 
-<!-- STEP 1 -->
+ <div id="updateForm" class="hidden">
+  <div id="updateSummary"></div>
+  <div id="driveGalleryUpdate" class="drive-gallery">
+   <div class="drive-gallery-head"><h3>🖼️ আপনার আপলোড করা ছবি</h3><span class="drive-gallery-count">লোড হচ্ছে…</span></div>
+   <div class="gallery-empty">আপনার ছবিগুলো খোঁজা হচ্ছে…</div>
+  </div>
+  <div class="field"><label>নাম</label><input id="u_name"></div>
+  <div class="field"><label>পিতার নাম</label><input id="u_father"></div>
+  <div class="grid2">
+   <div class="field"><label>গ্রাম</label><input id="u_village"></div>
+   <div class="field"><label>উপজেলা</label><input id="u_upazilla"></div>
+  </div>
+  <div class="field"><label>জেলা</label><input id="u_zilla"></div>
+  <div class="grid2">
+   <div class="field"><label>জন্ম তারিখ</label><input id="u_dob" type="date"></div>
+   <div class="field"><label>লিঙ্গ</label><select id="u_gender"><option value="">নির্বাচন করুন</option><option>পুরুষ</option><option>নারী</option><option>অন্যান্য</option></select></div>
+  </div>
+  <div class="field"><label>বর্তমান অবস্থা</label><select id="u_status" onchange="toggleDeath('u')"><option value="alive">জীবিত</option><option value="deceased">মৃত</option></select></div>
+  <div class="field hidden" id="u_death_wrap"><label>মৃত্যুর তারিখ</label><input id="u_death" type="date"></div>
+  <div class="notice">Avatar পরিবর্তন করতে উপরের ছবির গ্যালারি থেকে “Avatar করুন” নির্বাচন করুন।</div>
+  <button class="btn btn-primary" onclick="updateProfile()">প্রোফাইল আপডেট করুন</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3 class="section-title"><span>🔐</span> PIN পরিবর্তন</h3>
+  <div class="field"><label>নতুন PIN</label><input id="u_new_pin" type="password" inputmode="numeric" maxlength="12" placeholder="৪–১২ সংখ্যার নতুন PIN"></div>
+  <div class="field"><label>নতুন PIN আবার লিখুন</label><input id="u_new_pin2" type="password" inputmode="numeric" maxlength="12" placeholder="নতুন PIN নিশ্চিত করুন"></div>
+  <button class="btn btn-secondary" style="width:100%" onclick="changePin()">PIN পরিবর্তন করুন</button>
+ </div>
+</div>
+</section>
 
-<div id="step1" class="step active">
-
-<div class="step-title">
-১. ছবি নির্বাচন করুন
+<section class="card">
+ <h3 class="section-title"><span>♡</span> আপনার সংরক্ষিত পরিচয়</h3>
+ <div id="savedPerson"></div>
+</section>
+<div class="footer">স্মৃতির দেয়াল · স্মৃতি অমূল্য, যত্নে রাখুন</div>
 </div>
 
-<p>
-যার স্মৃতি সংরক্ষণ করতে চান, তার পরিষ্কার ও সঠিক ছবি নির্বাচন করুন।
-</p>
-
-<input
-  type="file"
-  id="photoInput"
-  accept="image/jpeg,image/png,image/webp,image/gif"
-  multiple
->
-
-<div id="preview" class="preview"></div>
-
-<p class="small">
-সর্বোচ্চ ৬ MB-এর ছবি ব্যবহার করুন। একাধিক ছবি নির্বাচন করা যাবে।
-</p>
-
-<button
-  id="continueBtn"
-  onclick="goToForm()"
-  disabled
->
-ছবি নির্বাচন করুন
-</button>
-
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal">
+  <h3 id="modalTitle">বার্তা</h3>
+  <p id="modalMessage"></p>
+  <div id="modalExtra"></div>
+  <button class="btn btn-primary" style="margin-top:12px" onclick="closeModal()">ঠিক আছে</button>
+ </div>
 </div>
 
-
-<!-- STEP 2 -->
-
-<div id="step2" class="step">
-
-<div class="step-title">
-২. ব্যক্তির তথ্য দিন
+<div class="loading-screen" id="loadingScreen">
+ <div class="loading-inner">
+  <div class="loader"></div>
+  <strong id="loadingTitle">অপেক্ষা করুন...</strong>
+  <p id="loadingMessage">আপনার তথ্য প্রক্রিয়া করা হচ্ছে।</p>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-text" id="progressText">0%</div>
+ </div>
 </div>
-
-<div class="id-box">
-
-এই ব্যক্তির জন্য সিস্টেম একটি ইউনিক Person ID তৈরি করবে।
-
-<br>
-
-<b>Person ID:</b>
-
-<strong id="personIdText">
-Generating...
-</strong>
-
-</div>
-
-
-<label>পূর্ণ নাম *</label>
-
-<input
- id="name"
- type="text"
- placeholder="পূর্ণ নাম লিখুন"
->
-
-
-<label>পিতার নাম *</label>
-
-<input
- id="father"
- type="text"
- placeholder="পিতার নাম লিখুন"
->
-
-
-<label>গ্রাম *</label>
-
-<input
- id="village"
- type="text"
- placeholder="গ্রামের নাম"
->
-
-
-<label>উপজেলা *</label>
-
-<input
- id="upazilla"
- type="text"
- placeholder="উপজেলার নাম"
->
-
-
-<label>জেলা *</label>
-
-<input
- id="zilla"
- type="text"
- placeholder="জেলার নাম"
->
-
-
-<label>জন্মতারিখ *</label>
-
-<input
- id="dateOfBirth"
- type="date"
->
-
-
-<label>বর্তমান অবস্থা *</label>
-
-<div class="radio-group">
-
-<label>
-
-<input
- type="radio"
- name="status"
- value="true"
- onchange="toggleDeathDate()"
->
-
-জীবিত
-
-</label>
-
-
-<label>
-
-<input
- type="radio"
- name="status"
- value="false"
- onchange="toggleDeathDate()"
->
-
-মৃত
-
-</label>
-
-</div>
-
-
-<div
- id="deathDateBox"
- style="display:none;"
->
-
-<label>
-মৃত্যুর তারিখ *
-</label>
-
-<input
- id="deathDate"
- type="date"
->
-
-</div>
-
-
-<!-- STORAGE SERVER -->
-
-<div class="storage-box">
-
-<label
- class="storage-label"
- for="storageServerSelect"
->
-Storage Server
-</label>
-
-<select id="storageServerSelect">
-
-<option value="auto">
-Auto Random
-</option>
-
-</select>
-
-<div class="storage-help">
-
-Auto Random নির্বাচন করলে সিস্টেম নিজে থেকে
-কনফিগার করা Storage Server-এর মধ্যে একটি নির্বাচন করবে।
-প্রয়োজনে নির্দিষ্ট Server-ও নির্বাচন করা যাবে।
-
-</div>
-
-</div>
-
-
-<div class="private-box">
-
-<b>Privacy:</b> Private
-
-<br><br>
-
-এই তথ্য বর্তমানে ব্যক্তিগত অবস্থায় থাকবে।
-পর্যালোচনা সম্পন্ন হওয়ার পর অনুমোদিত তথ্য প্রকাশের জন্য বিবেচনা করা হবে।
-
-</div>
-
-
-<div class="warning">
-
-<b>জমা দেওয়ার আগে নিশ্চিত করুন:</b>
-
-<br>
-
-• নাম সঠিক কি না<br>
-• পিতার নাম সঠিক কি না<br>
-• গ্রাম, উপজেলা ও জেলা সঠিক কি না<br>
-• জন্মতারিখ সঠিক কি না<br>
-• জীবিত/মৃত অবস্থাটি সঠিক কি না<br>
-• মৃত হলে মৃত্যুর তারিখ সঠিক কি না<br>
-• ছবিগুলো সঠিক ব্যক্তির কি না
-
-</div>
-
-
-<button
- onclick="submitInformation()"
- id="submitBtn"
->
-তথ্য জমা দিন
-</button>
-
-
-<button
- class="secondary"
- onclick="backToPhotos()"
- id="backBtn"
->
-পিছনে যান
-</button>
-
-</div>
-
-
-<!-- STEP 3 -->
-
-<div id="step3" class="step">
-
-<div class="loading">
-
-<div class="spinner"></div>
-
-<h3 id="loadingTitle">
-তথ্য প্রক্রিয়া করা হচ্ছে...
-</h3>
-
-<p id="loadingText">
-দয়া করে এই পেজটি বন্ধ করবেন না।
-</p>
-
-</div>
-
-
-<div
- class="progress-box"
- id="progressBox"
->
-
-<div
- class="progress-text"
- id="progressText"
->
-প্রসেসিং...
-</div>
-
-<div class="progress-bar">
-
-<div
- class="progress-fill"
- id="progressFill"
->
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-
-<!-- STEP 4 -->
-
-<div id="step4" class="step">
-
-<div class="success">
-
-<div class="success-icon">
-✓
-</div>
-
-<h2>
-তথ্য সফলভাবে জমা হয়েছে
-</h2>
-
-<p>
-আপনার দেওয়া তথ্য ও ছবিগুলো এখন পর্যালোচনার জন্য পাঠানো হয়েছে।
-</p>
-
-<div class="final-id">
-
-<span id="finalPersonId"></span>
-
-</div>
-
-<p>
-উপরের <b>Person ID</b>টি সংরক্ষণ করে রাখুন।
-ভবিষ্যতে এই ID দিয়ে ব্যক্তিটির তথ্য খুঁজে পাওয়া যাবে।
-</p>
-
-<br>
-
-<p class="small">
-
-AI Review System তথ্য ও ছবিগুলো যাচাই করবে।
-তথ্য সঠিক ও গ্রহণযোগ্য হলে এটি স্মৃতির দেয়ালে প্রকাশ করা হবে।
-
-</p>
-
-</div>
-
-</div>
-
-
-</div>
-</div>
-
-
 
 <script>
-/* =========================================================
-   CONFIGURATION
-========================================================= */
+/* ================= CONFIG ================= */
 
-const WEB_API_URL =
-  "https://deyaler.jannatsonaamar.workers.dev";
+const WEB_API_URL="https://deyaler.jannatsonaamar.workers.dev";
 
-const STORAGE_CONFIG = {
-  storages: [
-    {
-      id: "A",
-      upload:
-        "https://script.google.com/macros/s/AKfycby-rtMQ3x0qRHD86ZvOGmgTwa9F7zmmPVUKa00ioIPNKXPI7ylMgQJs8IRUNz4WhGOsIw/exec",
-      view:
-        "https://script.google.com/macros/s/AKfycby-rtMQ3x0qRHD86ZvOGmgTwa9F7zmmPVUKa00ioIPNKXPI7ylMgQJs8IRUNz4WhGOsIw/exec"
-    },
-    {
-      id: "B",
-      upload:
-        "https://script.google.com/macros/s/AKfycbzzGBlbZkCuKHhBEJUg6AKkkSrvbC7txrqBklzAZNa09632dyZ14zHEnwjEdreme_Q1/exec",
-      view:
-        "https://script.google.com/macros/s/AKfycbyQPhJhTMUJqWLTf8mL9_NyO9H3xmK39XB-Z3ltuOrdc9jKtuZGnJ95lVzbBF3Y54fy/exec"
-    }
-  ]
+const STORAGE_CONFIG={
+ storages:[
+  {
+   id:"A",
+   upload:"https://script.google.com/macros/s/AKfycby-rtMQ3x0qRHD86ZvOGmgTwa9F7zmmPVUKa00ioIPNKXPI7ylMgQJs8IRUNz4WhGOsIw/exec",
+   view:"https://script.google.com/macros/s/AKfycby-rtMQ3x0qRHD86ZvOGmgTwa9F7zmmPVUKa00ioIPNKXPI7ylMgQJs8IRUNz4WhGOsIw/exec"
+  },
+  {
+   id:"B",
+   upload:"https://script.google.com/macros/s/AKfycbzzGBlbZkCuKHhBEJUg6AKkkSrvbC7txrqBklzAZNa09632dyZ14zHEnwjEdreme_Q1/exec",
+   view:"https://script.google.com/macros/s/AKfycbyQPhJhTMUJqWLTf8mL9_NyO9H3xmK39XB-Z3ltuOrdc9jKtuZGnJ95lVzbBF3Y54fy/exec"
+  }
+ ]
 };
 
-/* =========================================================
-   GLOBAL VARIABLES
-========================================================= */
+const STORAGE_MODE="AUTO";
+const MAX_PHOTOS=10;
+const MAX_FILE_SIZE=6*1024*1024;
+const CACHE_KEY="sritir_deyal_people_v2";
+const ACTIVE_LOGIN_KEY="sritir_deyal_active_login_v1";
 
-let selectedFiles = [];
-let generatedPersonId = "";
-let selectedStorage = null;
-let isSubmitting = false;
+let selected={cAvatar:null,cMemory:[],aMemory:[],uAvatar:null};
+let currentPerson=null,currentMemories=[],currentId="",currentPin="",rememberCurrentLogin=true;
+let currentStoragePhotos=[];
 
-/* =========================================================
-   STORAGE DROPDOWN
-========================================================= */
+const $=id=>document.getElementById(id);
 
-function setupStorageDropdown() {
-  const select = document.getElementById("storageServerSelect");
+/* ================= UI HELPERS ================= */
 
-  if (!select) return;
+function showModal(title,message,extra=""){
+ $("modalTitle").textContent=title;
+ $("modalMessage").textContent=message;
+ $("modalExtra").innerHTML=extra;
+ $("modalBackdrop").classList.add("show");
+}
+function closeModal(){$("modalBackdrop").classList.remove("show")}
+function loading(show,title="অপেক্ষা করুন...",message="তথ্য প্রক্রিয়া করা হচ্ছে।"){
+ $("loadingScreen").classList.toggle("show",show);
+ $("loadingTitle").textContent=title;
+ $("loadingMessage").textContent=message;
+ if(show)setProgress(0);
+}
+function setProgress(value){
+ const n=Math.max(0,Math.min(100,Math.round(value)));
+ $("progressBar").style.width=n+"%";
+ $("progressText").textContent=n+"%";
+}
+function showError(error){
+ console.error(error);
+ showModal("সমস্যা হয়েছে",error?.message||"কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।");
+}
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function validPin(pin){return /^\d{4,12}$/.test(String(pin||""))}
+function todayDate(){
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+function makeId(){
+ const chars="abcdefghijklmnopqrstuvwxyz0123456789";
+ let result="";
+ for(let i=0;i<6;i++)result+=chars[Math.floor(Math.random()*chars.length)];
+ return result;
+}
 
-  select.innerHTML = "";
+/* ================= WORKER API ================= */
 
-  const autoOption = document.createElement("option");
-  autoOption.value = "auto";
-  autoOption.textContent = "Auto Random";
-  select.appendChild(autoOption);
+async function api(path,method="GET",body=null){
+ const options={method,headers:{}};
+ if(body){
+  options.headers["Content-Type"]="application/json";
+  options.body=JSON.stringify(body);
+ }
+ const response=await fetch(WEB_API_URL+path,options);
+ let data={};
+ try{data=await response.json()}catch(e){}
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||data.error||("Server error: "+response.status));
+ }
+ return data;
+}
 
-  STORAGE_CONFIG.storages.forEach(storage => {
-    if (!storage.upload) return;
+/* ================= LOCAL CACHE ================= */
 
-    const option = document.createElement("option");
-    option.value = storage.id;
-    option.textContent = `Server ${storage.id}`;
-    select.appendChild(option);
+function getSavedPeople(){
+ try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"[]")}
+ catch(e){return []}
+}
+function savePersonCache(person){
+ const list=getSavedPeople();
+ const id=String(person.id);
+ const old=list.findIndex(x=>x.id===id);
+ const item={
+  id,
+  name:person.name||"নাম দেওয়া হয়নি",
+  storageServer:person.storageServer||"A",
+  createdAt:person.createdAt||new Date().toISOString(),
+  lastAccessAt:new Date().toISOString()
+ };
+ if(old>=0)list[old]={...list[old],...item};
+ else list.unshift(item);
+ localStorage.setItem(CACHE_KEY,JSON.stringify(list.slice(0,20)));
+ renderSavedPeople();
+}
+function saveActiveLogin(id,pin,remember=true){
+ if(!remember){localStorage.removeItem(ACTIVE_LOGIN_KEY);return;}
+ localStorage.setItem(ACTIVE_LOGIN_KEY,JSON.stringify({id:String(id),pin:String(pin),savedAt:new Date().toISOString()}));
+}
+function getActiveLogin(){
+ try{const x=JSON.parse(localStorage.getItem(ACTIVE_LOGIN_KEY)||"null");return x&&x.id&&x.pin?x:null}catch(e){return null}
+}
+function logout(){
+ localStorage.removeItem(ACTIVE_LOGIN_KEY);
+ currentId="";currentPin="";rememberCurrentLogin=true;currentPerson=null;currentMemories=[];currentStoragePhotos=[];
+ $("accessResult").classList.add("hidden");
+ $("updateForm").classList.add("hidden");
+ $("a_pin").value="";$("u_pin").value="";
+ if($("rememberLogin"))$("rememberLogin").checked=true;
+ renderSavedPeople();
+ showModal("লগআউট সম্পন্ন","এই ডিভাইস থেকে আপনার স্বয়ংক্রিয় লগইন বন্ধ করা হয়েছে।");
+}
+async function openAccessAfterCreate(){
+ renderPersonSummary("personSummary",currentPerson||{},currentId);
+ renderMemories(currentMemories);
+ document.querySelector('[data-mode="access"]').click();
+ $("accessResult").classList.remove("hidden");
+ await refreshDriveGallery("driveGalleryAccess");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderLoggedOutButton(){return '<button class="btn btn-outline" style="margin-top:9px;padding:7px 12px;font-size:11px" onclick="logout()">লগআউট</button>'}
+
+function renderSavedPeople(){
+ const list=getSavedPeople();
+ if(!list.length){
+  $("savedPerson").innerHTML='<div class="notice">এই ব্রাউজারে আগে কোনো Person ID সংরক্ষিত নেই।</div>';
+  return;
+ }
+ $("savedPerson").innerHTML=list.map(p=>`
+  <div class="memory-item">
+   <strong>${escapeHtml(p.name)}</strong>
+   <div style="font-size:12px;color:#827571;margin:5px 0">Person ID: <b>${escapeHtml(p.id)}</b></div>
+   <div style="font-size:11px;color:#827571">সর্বশেষ ব্যবহার: ${new Date(p.lastAccessAt).toLocaleString("bn-BD")}</div>
+   <button class="btn btn-secondary" style="margin-top:9px;padding:8px 12px" onclick="useSavedId('${escapeHtml(p.id)}')">এই ID ব্যবহার করুন</button>
+  </div>
+ `).join("");
+}
+function useSavedId(id){
+ $("a_id").value=id;
+ $("u_id").value=id;
+ document.querySelector('[data-mode="access"]').click();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= TABS ================= */
+
+document.querySelectorAll(".tab").forEach(tab=>{
+ tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  tab.classList.add("active");
+  const mode=tab.dataset.mode;
+  $("createPanel").classList.toggle("hidden",mode!=="create");
+  $("accessPanel").classList.toggle("hidden",mode!=="access");
+  $("updatePanel").classList.toggle("hidden",mode!=="update");
+ });
+});
+function toggleDeath(prefix){
+ $(prefix+"_death_wrap").classList.toggle("hidden",$(prefix+"_status").value!=="deceased");
+}
+
+/* ================= STORAGE SELECT ================= */
+
+function chooseStorage(){
+ const list=STORAGE_CONFIG.storages;
+ if(STORAGE_MODE==="A"||STORAGE_MODE==="B")return STORAGE_MODE;
+ return list[Math.floor(Math.random()*list.length)].id;
+}
+function storageUrl(server){
+ const storage=STORAGE_CONFIG.storages.find(x=>x.id===server);
+ if(!storage)throw new Error("Storage server পাওয়া যায়নি: "+server);
+ return storage.upload;
+}
+function storageViewUrl(server){
+ const storage=STORAGE_CONFIG.storages.find(x=>x.id===server);
+ return storage?storage.view:"";
+}
+
+/* ================= LOAD ALL PHOTOS FROM IMAGE VIEW SCRIPT ================= */
+
+async function requestStoragePhotos(personId, server){
+ const viewUrl=storageViewUrl(server);
+ if(!viewUrl) return null;
+ const url=viewUrl+(viewUrl.includes("?")?"&":"?")+"id="+encodeURIComponent(personId)+"&_="+Date.now();
+ const response=await fetch(url,{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});
+ if(!response.ok) throw new Error("Storage "+server+" response: "+response.status);
+ const raw=await response.text();
+ let data;
+ try{data=JSON.parse(raw)}catch(error){
+  const start=raw.indexOf("{");
+  const end=raw.lastIndexOf("}");
+  if(start<0||end<start) throw new Error("Storage "+server+" থেকে সঠিক JSON পাওয়া যায়নি।");
+  data=JSON.parse(raw.slice(start,end+1));
+ }
+ if(!data || data.success===false) throw new Error(data?.message||"Storage "+server+" ছবি ফেরত দেয়নি।");
+ if(!Array.isArray(data.images)) throw new Error("Storage "+server+" response-এ images তালিকা নেই।");
+ return data.images
+  .filter(photo=>photo && typeof photo.url==="string" && /^https?:\/\//i.test(photo.url))
+  .map(photo=>({
+   id:String(photo.id||""),
+   name:String(photo.name||"স্মৃতির ছবি"),
+   url:photo.url,
+   mimeType:String(photo.mimeType||"image/jpeg"),
+   storageServer:server
+  }));
+}
+
+async function loadStoragePhotos(personId, preferredServer){
+ const preferred=String(preferredServer||"").toUpperCase();
+ const order=[];
+ if(preferred && STORAGE_CONFIG.storages.some(x=>x.id===preferred)) order.push(preferred);
+ for(const storage of STORAGE_CONFIG.storages){
+  if(!order.includes(storage.id)) order.push(storage.id);
+ }
+ const combined=[];
+ const seen=new Set();
+ const errors=[];
+ // দুইটি Storage-ই পরীক্ষা করা হয়, কারণ পুরোনো আপলোড দুই Server-এ থাকতে পারে।
+ for(const server of order){
+  try{
+   const photos=await requestStoragePhotos(personId,server);
+   for(const photo of photos||[]){
+    if(!seen.has(photo.url)){
+     seen.add(photo.url);
+     combined.push(photo);
+    }
+   }
+  }catch(error){
+   console.warn("Image View API failed for storage",server,error);
+   errors.push(error);
+  }
+ }
+ if(!combined.length && errors.length===STORAGE_CONFIG.storages.length){
+  throw errors[0];
+ }
+ return combined;
+}
+
+function renderDriveGallery(targetId, photos){
+ const box=$(targetId);
+ if(!box) return;
+ const list=Array.isArray(photos)?photos:[];
+ const count=box.querySelector(".drive-gallery-count");
+ if(count) count.textContent=list.length+"টি ছবি";
+ if(!list.length){
+  box.innerHTML=`<div class="drive-gallery-head"><h3>🖼️ আপনার আপলোড করা ছবি</h3><span class="drive-gallery-count">০টি ছবি</span></div><div class="gallery-empty">এই Storage Server-এ কোনো ছবি পাওয়া যায়নি। নতুন ছবি আপলোড করলে এখানে দেখা যাবে।</div>`;
+  return;
+ }
+ box.innerHTML=`
+  <div class="drive-gallery-head">
+   <h3>🖼️ আপনার আপলোড করা ছবি</h3>
+   <span class="drive-gallery-count">${list.length}টি ছবি</span>
+  </div>
+  <div class="drive-photo-grid">
+   ${list.map((photo,index)=>`
+    <div class="drive-photo">
+     <img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.name)}" loading="lazy" onclick="openDrivePhoto(${index})" onerror="this.closest('.drive-photo').style.opacity='.45'">
+     <div class="drive-photo-meta">
+      <div class="drive-photo-name" title="${escapeHtml(photo.name)}">${escapeHtml(photo.name)}</div>
+      <button type="button" onclick="useDrivePhotoAsAvatar(${index},'${targetId}')">Avatar করুন</button>
+     </div>
+    </div>
+   `).join("")}
+  </div>`;
+}
+
+function openDrivePhoto(index){
+ const photo=currentStoragePhotos[index];
+ if(!photo) return;
+ window.open(photo.url,"_blank","noopener,noreferrer");
+}
+
+async function useDrivePhotoAsAvatar(index, galleryId){
+ try{
+  if(!currentId||!currentPin) throw new Error("আগে Person ID ও PIN দিয়ে প্রবেশ করুন।");
+  const photo=currentStoragePhotos[index];
+  if(!photo) throw new Error("ছবিটি পাওয়া যায়নি।");
+  loading(true,"Avatar পরিবর্তন হচ্ছে","নির্বাচিত ছবিটি প্রোফাইলে যুক্ত হচ্ছে...");
+  await api("/api/person/profile/update","POST",{
+   id:currentId,
+   pin:currentPin,
+   avatar:photo.url
   });
+  currentPerson={...(currentPerson||{}),avatar:photo.url};
+  if(galleryId==="driveGalleryAccess") renderPersonSummary("personSummary",currentPerson,currentId);
+  if(galleryId==="driveGalleryUpdate") renderPersonSummary("updateSummary",currentPerson,currentId);
+  if(galleryId==="driveGalleryCreate") renderPersonSummary("createSummary",currentPerson,currentId);
+  loading(false);
+  showModal("Avatar পরিবর্তন হয়েছে","নির্বাচিত ছবিটি এখন আপনার প্রোফাইল ছবি।");
+ }catch(error){loading(false);showError(error)}
 }
 
-/* =========================================================
-   SELECT STORAGE SERVER
-========================================================= */
-
-function selectStorage() {
-  const selectedValue =
-    document.getElementById("storageServerSelect").value;
-
-  const availableStorages = STORAGE_CONFIG.storages.filter(
-    storage => storage.upload && storage.upload.trim() !== ""
-  );
-
-  if (availableStorages.length === 0) {
-    throw new Error("কোনো ছবি আপলোড সার্ভার কনফিগার করা নেই।");
-  }
-
-  if (selectedValue === "auto") {
-    const randomIndex = Math.floor(
-      Math.random() * availableStorages.length
-    );
-
-    return availableStorages[randomIndex];
-  }
-
-  const storage = availableStorages.find(
-    item => item.id === selectedValue
-  );
-
-  if (!storage) {
-    throw new Error("নির্বাচিত Storage Server পাওয়া যায়নি।");
-  }
-
-  return storage;
+async function refreshDriveGallery(targetId){
+ const box=$(targetId);
+ if(box) box.innerHTML='<div class="drive-gallery-head"><h3>🖼️ আপনার আপলোড করা ছবি</h3><span class="drive-gallery-count">লোড হচ্ছে…</span></div><div class="gallery-empty">Image View Script থেকে ছবি আনা হচ্ছে…</div>';
+ try{
+  currentStoragePhotos=await loadStoragePhotos(currentId,currentPerson?.storageServer||"");
+  renderDriveGallery(targetId,currentStoragePhotos);
+ }catch(error){
+  console.error("Gallery load error:",error);
+  if(box) box.innerHTML='<div class="drive-gallery-head"><h3>🖼️ আপনার আপলোড করা ছবি</h3><span class="drive-gallery-count">লোড হয়নি</span></div><div class="gallery-empty">ছবি লোড করা যায়নি। ইন্টারনেট, Apps Script-এর CORS এবং Image View API পরীক্ষা করুন।</div>';
+ }
 }
 
-/* =========================================================
-   PHOTO SELECTION AND PREVIEW
-========================================================= */
+/* ================= FILE HANDLING ================= */
 
-document.getElementById("photoInput").addEventListener(
-  "change",
-  function () {
-    selectedFiles = Array.from(this.files || []);
-
-    const preview = document.getElementById("preview");
-    const continueBtn = document.getElementById("continueBtn");
-
-    preview.innerHTML = "";
-    continueBtn.disabled = true;
-
-    if (selectedFiles.length === 0) {
-      continueBtn.textContent = "ছবি নির্বাচন করুন";
-      return;
-    }
-
-    const maxSize = 6 * 1024 * 1024;
-
-    const invalidFile = selectedFiles.find(
-      file => file.size > maxSize
-    );
-
-    if (invalidFile) {
-      alert(
-        `"${invalidFile.name}" ছবিটি ৬ MB-এর বেশি। ` +
-        "অনুগ্রহ করে ছোট ছবি নির্বাচন করুন।"
-      );
-
-      selectedFiles = [];
-      this.value = "";
-      continueBtn.textContent = "ছবি নির্বাচন করুন";
-      return;
-    }
-
-    for (const file of selectedFiles) {
-      if (!file.type.startsWith("image/")) {
-        alert("অনুগ্রহ করে শুধু ছবির ফাইল নির্বাচন করুন.");
-        selectedFiles = [];
-        this.value = "";
-        preview.innerHTML = "";
-        continueBtn.textContent = "ছবি নির্বাচন করুন";
-        return;
-      }
-
-      const img = document.createElement("img");
-      img.alt = file.name;
-      img.src = URL.createObjectURL(file);
-      preview.appendChild(img);
-    }
-
-    continueBtn.disabled = false;
-    continueBtn.textContent = "তথ্য পূরণ করুন";
-  }
-);
-
-/* =========================================================
-   STEP CONTROL
-========================================================= */
-
-function showStep(stepId) {
-  document.querySelectorAll(".step").forEach(step => {
-    step.classList.remove("active");
-  });
-
-  const target = document.getElementById(stepId);
-
-  if (target) {
-    target.classList.add("active");
-  }
-}
-
-async function goToForm() {
-  if (selectedFiles.length === 0) {
-    alert("প্রথমে অন্তত একটি ছবি নির্বাচন করুন।");
-    return;
-  }
-
-  showStep("step2");
-
-  generatedPersonId = "";
-
-  document.getElementById("personIdText").textContent =
-    "তৈরি হচ্ছে...";
-
-  await generateUniquePersonId();
-}
-
-function backToPhotos() {
-  if (isSubmitting) return;
-  showStep("step1");
-}
-
-/* =========================================================
-   PERSON ID
-========================================================= */
-
-function createPersonId() {
-  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-  let id = "";
-
-  for (let i = 0; i < 6; i++) {
-    id += chars.charAt(
-      Math.floor(Math.random() * chars.length)
-    );
-  }
-
-  return id;
-}
-
-async function generateUniquePersonId() {
-  const idText = document.getElementById("personIdText");
-
-  idText.textContent = "তৈরি হচ্ছে...";
-  generatedPersonId = "";
-
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const id = createPersonId();
-
-    try {
-      const response = await fetch(
-        WEB_API_URL +
-          "/api/person/check?id=" +
-          encodeURIComponent(id),
-        {
-          method: "GET",
-          cache: "no-store"
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          "Person ID যাচাই করা যায়নি (HTTP " +
-          response.status +
-          ")"
-        );
-      }
-
-      const data = await response.json();
-
-      if (
-        data.success === true &&
-        data.exists === false
-      ) {
-        generatedPersonId = id;
-        idText.textContent = id;
-        return true;
-      }
-
-      if (data.success !== true) {
-        throw new Error(
-          data.message || "Person ID যাচাই করা যায়নি।"
-        );
-      }
-    } catch (error) {
-      console.error("Person ID check error:", error);
-
-      idText.textContent = "যাচাই ব্যর্থ";
-
-      alert(
-        "Worker API দিয়ে Person ID যাচাই করা যাচ্ছে না।\n\n" +
-        (error.message || "ইন্টারনেট সংযোগ পরীক্ষা করুন।")
-      );
-
-      return false;
-    }
-  }
-
-  idText.textContent = "তৈরি হয়নি";
-
-  alert(
-    "ইউনিক Person ID তৈরি করা যায়নি। " +
-    "আবার চেষ্টা করুন।"
-  );
-
+function checkFile(file){
+ if(!file.type.startsWith("image/")){
+  showModal("ভুল ফাইল","শুধু ছবি নির্বাচন করুন।");
   return false;
+ }
+ if(file.size>MAX_FILE_SIZE){
+  showModal("ছবির আকার বেশি","প্রতিটি ছবি সর্বোচ্চ ৬ MB হতে পারবে।");
+  return false;
+ }
+ return true;
+}
+function previewAvatar(file,key,previewId){
+ if(!file)return;
+ if(!checkFile(file))return;
+ selected[key]=file;
+ const url=URL.createObjectURL(file);
+ $(previewId).innerHTML=`<div class="preview-item"><img src="${url}"><button class="remove-photo" onclick="removeAvatar('${key}','${previewId}')">×</button></div>`;
+}
+function removeAvatar(key,previewId){
+ selected[key]=null;
+ $(previewId).innerHTML="";
+}
+function addPhotos(files,key,previewId,countId){
+ const incoming=Array.from(files||[]);
+ if(!incoming.length)return;
+ let list=selected[key].slice();
+ for(const file of incoming){
+  if(list.length>=MAX_PHOTOS){
+   showModal("ছবির সীমা","একবারে সর্বোচ্চ ১০টি ছবি নির্বাচন করা যাবে।");
+   break;
+  }
+  if(checkFile(file))list.push(file);
+ }
+ selected[key]=list;
+ renderPhotos(key,previewId,countId);
+}
+function renderPhotos(key,previewId,countId){
+ const list=selected[key];
+ $(previewId).innerHTML=list.map((file,index)=>`
+  <div class="preview-item">
+   <img src="${URL.createObjectURL(file)}">
+   <button class="remove-photo" onclick="removePhoto('${key}',${index},'${previewId}','${countId}')">×</button>
+  </div>
+ `).join("");
+ $(countId).textContent=list.length?list.length+"টি ছবি নির্বাচন করা হয়েছে":"কোনো ছবি নির্বাচন করা হয়নি";
+}
+function removePhoto(key,index,previewId,countId){
+ selected[key].splice(index,1);
+ renderPhotos(key,previewId,countId);
 }
 
-/* =========================================================
-   DEATH DATE
-========================================================= */
 
-function toggleDeathDate() {
-  const status = document.querySelector(
-    'input[name="status"]:checked'
-  );
+$("c_mem_camera").addEventListener("change",e=>addPhotos(e.target.files,"cMemory","c_mem_preview","c_mem_count"));
+$("c_mem_files").addEventListener("change",e=>addPhotos(e.target.files,"cMemory","c_mem_preview","c_mem_count"));
+$("a_mem_camera").addEventListener("change",e=>addPhotos(e.target.files,"aMemory","a_mem_preview","a_mem_count"));
+$("a_mem_files").addEventListener("change",e=>addPhotos(e.target.files,"aMemory","a_mem_preview","a_mem_count"));
 
-  const box = document.getElementById("deathDateBox");
-  const deathDate = document.getElementById("deathDate");
-
-  if (status && status.value === "false") {
-    box.style.display = "block";
-  } else {
-    box.style.display = "none";
-    deathDate.value = "";
-  }
+function fileToBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(",")[1]);
+  reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি"));
+  reader.readAsDataURL(file);
+ });
 }
 
-/* =========================================================
-   FORM VALIDATION
-========================================================= */
+/* ================= UPLOAD TO STORAGE A/B ================= */
 
-function validateForm() {
-  const fields = [
-    ["name", "পূর্ণ নাম"],
-    ["father", "পিতার নাম"],
-    ["village", "গ্রাম"],
-    ["upazilla", "উপজেলা"],
-    ["zilla", "জেলা"],
-    ["dateOfBirth", "জন্মতারিখ"]
-  ];
+/*
+  IMPORTANT:
+  Apps Script-এর request format আপনার দেওয়া হয়নি।
+  এখানে JSON body পাঠানো হচ্ছে।
+  আপনার Apps Script যদি অন্য field name চায়, সেটি মিলিয়ে নিতে হবে।
+*/
 
-  for (const [fieldId, fieldName] of fields) {
-    const input = document.getElementById(fieldId);
-
-    if (!input.value.trim()) {
-      alert(fieldName + " অবশ্যই দিতে হবে।");
-      input.focus();
-      return false;
-    }
-  }
-
-  const status = document.querySelector(
-    'input[name="status"]:checked'
-  );
-
-  if (!status) {
-    alert("ব্যক্তিটি জীবিত নাকি মৃত—তা নির্বাচন করুন।");
-    return false;
-  }
-
-  const dateOfBirth =
-    document.getElementById("dateOfBirth").value;
-
-  const deathDate =
-    document.getElementById("deathDate").value;
-
-  if (
-    status.value === "false" &&
-    !deathDate
-  ) {
-    alert("মৃত ব্যক্তির মৃত্যুর তারিখ দিতে হবে।");
-    document.getElementById("deathDate").focus();
-    return false;
-  }
-
-  if (
-    status.value === "false" &&
-    deathDate &&
-    deathDate < dateOfBirth
-  ) {
-    alert("মৃত্যুর তারিখ জন্মতারিখের আগে হতে পারে না।");
-    document.getElementById("deathDate").focus();
-    return false;
-  }
-
-  if (!generatedPersonId) {
-    alert(
-      "Person ID এখনো তৈরি হয়নি। " +
-      "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
-    );
-    return false;
-  }
-
-  return true;
+async function uploadFiles(files,server){
+ if(!files.length)return [];
+ if(!currentId)throw new Error("Person ID পাওয়া যায়নি।");
+ const url=storageUrl(server);
+ if(!url||!url.startsWith("https://"))throw new Error("ছবি সংরক্ষণ সেবা পাওয়া যায়নি।");
+ const encoded=[];
+ for(let i=0;i<files.length;i++){
+  const file=files[i];
+  if(!checkFile(file))throw new Error("নির্বাচিত ছবির ফাইল সঠিক নয়।");
+  encoded.push({name:file.name||("memory_"+Date.now()+"_"+i+".jpg"),mimeType:file.type||"image/jpeg",data:await fileToBase64(file)});
+  setProgress(10+Math.round((i+1)/files.length*25));
+ }
+ const before=await requestStoragePhotos(currentId,server).catch(()=>[]);
+ // Apps Script Web App POST: no-cors opaque response; upload is verified through the View endpoint.
+ await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({personId:currentId,files:encoded})});
+ let after=[];
+ for(let attempt=0;attempt<5;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,900));
+  after=await requestStoragePhotos(currentId,server).catch(()=>[]);
+  if(after.length>=before.length+files.length)break;
+ }
+ if(after.length<before.length+files.length){
+  throw new Error("ছবি সংরক্ষণ সম্পন্ন হয়েছে কি না নিশ্চিত করা যায়নি। ইন্টারনেট বা ছবি সংরক্ষণ সেবা আবার পরীক্ষা করুন।");
+ }
+ return after;
 }
 
-/* =========================================================
-   PROGRESS
-========================================================= */
+/* ================= CREATE PERSON ================= */
 
-function updateProgress(percent, message) {
-  document.getElementById("progressFill").style.width =
-    percent + "%";
-
-  document.getElementById("progressText").textContent =
-    message;
-
-  document.getElementById("loadingTitle").textContent =
-    message;
-
-  document.getElementById("loadingText").textContent =
-    "দয়া করে এই পেজটি বন্ধ করবেন না।";
+async function createPerson(){
+ try{
+  const name=$("c_name").value.trim(),father=$("c_father").value.trim(),village=$("c_village").value.trim();
+  const upazilla=$("c_upazilla").value.trim(),zilla=$("c_zilla").value.trim(),dob=$("c_dob").value;
+  const pin=$("c_pin").value,pin2=$("c_pin2").value,status=$("c_status").value,deathDate=$("c_death").value;
+  const files=selected.cMemory;
+  const memoryText=$("c_memory_text").value.trim();
+  if(!name||!father||!village||!upazilla||!zilla||!dob){showModal("তথ্য অসম্পূর্ণ","নাম, পিতার নাম, গ্রাম, উপজেলা, জেলা ও জন্ম তারিখ পূরণ করুন।");return;}
+  if(!validPin(pin)){showModal("PIN সঠিক নয়","PIN অবশ্যই ৪–১২ সংখ্যার হতে হবে।");return;}
+  if(pin!==pin2){showModal("PIN মিলছে না","দুই জায়গায় একই PIN লিখুন।");return;}
+  if(status==="deceased"&&!deathDate){showModal("মৃত্যুর তারিখ প্রয়োজন","মৃত ব্যক্তির মৃত্যুর তারিখ দিন।");return;}
+  if(files.length===0&&!memoryText){showModal("ছবি বা লেখা প্রয়োজন","অন্তত একটি ছবি অথবা স্মৃতির লেখা যোগ করুন।");return;}
+  loading(true,"প্রোফাইল তৈরি হচ্ছে","প্রথমে আপনার তথ্য সংরক্ষণ করা হচ্ছে...");
+  const id=makeId();currentId=id;currentPin=pin;
+  const storageServer=chooseStorage();
+  const body={id,pin,name,father,village,upazilla,zilla,dateOfBirth:dob,gender:$("c_gender").value,status:status==="deceased"?"deceased":"alive",deathDate:status==="deceased"?deathDate:"",todayDate:todayDate(),storageServer,avatar:"",visibility:"private",reviewStatus:"under_review"};
+  const created=await api("/api/person/create","POST",body);
+  if(!created.success)throw new Error("প্রোফাইল তৈরি করা যায়নি।");
+  currentPerson={...body};
+  savePersonCache({id,name,storageServer,createdAt:new Date().toISOString()});
+  rememberCurrentLogin=true;
+  saveActiveLogin(id,pin,true);
+  $("a_id").value=id;$("a_pin").value=pin;$("u_id").value=id;$("u_pin").value=pin;
+  setProgress(40);
+  if(files.length){
+   loading(true,"ছবি সংরক্ষণ হচ্ছে","আপনার নির্বাচিত ছবিগুলো প্রস্তুত করা হচ্ছে...");
+   await uploadFiles(files,storageServer);
+  }
+  if(memoryText){
+   await api("/api/person/memory/add","POST",{id,pin,text:memoryText});
+  }
+  selected.cMemory=[];renderPhotos("cMemory","c_mem_preview","c_mem_count");
+  $("createResult").classList.remove("hidden");
+  renderPersonSummary("createSummary",currentPerson,id);
+  await refreshDriveGallery("driveGalleryCreate");
+  setProgress(100);loading(false);
+  showModal("প্রোফাইল তৈরি হয়েছে","আপনার Person ID ও PIN এই ডিভাইসে সংরক্ষণ করা হয়েছে। ছবির গ্যালারি থেকে Avatar নির্বাচন করতে পারবেন।",`<div class="id-box">${escapeHtml(id)}</div><button class="btn btn-secondary" style="width:100%" onclick="copyText('${id}')">Person ID কপি করুন</button>`);
+ }catch(error){loading(false);showError(error);}
 }
 
-/* =========================================================
-   FILE TO BASE64
-========================================================= */
+/* ================= VERIFY + LOAD ================= */
 
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
+async function verifyPerson(){
+ try{
+  const id=$("a_id").value.trim();
+  const pin=$("a_pin").value.trim();
+  if(!id||!pin){showModal("তথ্য প্রয়োজন","Person ID ও PIN লিখুন।");return}
 
-    reader.onload = () => {
-      const result = String(reader.result || "");
-      const commaIndex = result.indexOf(",");
+  loading(true,"পরিচয় যাচাই হচ্ছে","আপনার তথ্য খোঁজা হচ্ছে...");
+  const result=await api("/api/person/pin/verify","POST",{id,pin});
+  if(!result.authorized)throw new Error("Person ID অথবা PIN সঠিক নয়।");
 
-      if (commaIndex === -1) {
-        reject(new Error("ছবির ফাইল পড়া যায়নি।"));
-        return;
-      }
+  currentId=id;currentPin=pin;
+  currentPerson=result.person||{};
+  currentMemories=result.memories||[];
 
-      resolve(result.substring(commaIndex + 1));
-    };
+  savePersonCache({id,name:currentPerson.name,storageServer:currentPerson.storageServer});
+  rememberCurrentLogin=$("rememberLogin")?$("rememberLogin").checked:true;
+  saveActiveLogin(id,pin,rememberCurrentLogin);
+  renderPersonSummary("personSummary",currentPerson,id);
+  renderMemories(currentMemories);
+  $("accessResult").classList.remove("hidden");
+  await refreshDriveGallery("driveGalleryAccess");
+  loading(false);
+ }catch(error){loading(false);showError(error)}
+}
 
-    reader.onerror = () => {
-      reject(new Error("ছবি পড়তে সমস্যা হয়েছে।"));
-    };
+function renderPersonSummary(target,person,id){
+ const avatar=person.avatar||"";
+ $(target).innerHTML=`
+  <div class="person-summary">
+   ${avatar?`<img class="avatar" src="${escapeHtml(avatar)}">`:`<div class="avatar" style="display:grid;place-items:center">♡</div>`}
+   <div><h3>${escapeHtml(person.name||"নাম নেই")}</h3>
+   <small>Person ID: ${escapeHtml(id)}</small><br>
+   <small>${escapeHtml(person.village||"")} · ${escapeHtml(person.zilla||"")}</small>${target==="personSummary"?renderLoggedOutButton():""}</div>
+  </div>`;
+}
+function renderMemories(memories){
+ const container=$("oldMemories");
+ const textMemories=(memories||[]).filter(memory=>String(memory.text||"").trim());
+ if(!textMemories.length){container.innerHTML='<div class="notice">এখনো কোনো লেখা স্মৃতি যোগ করা হয়নি। ছবিগুলো উপরের গ্যালারিতে রয়েছে।</div>';return;}
+ container.innerHTML=textMemories.map(memory=>`<div class="memory-item"><p>${escapeHtml(memory.text)}</p><div class="hint">${memory.timestamp?new Date(memory.timestamp).toLocaleString("bn-BD"):""}</div></div>`).join("");
+}
 
-    reader.readAsDataURL(file);
+/* ================= ADD MEMORY ================= */
+
+async function addMemory(){
+ try{
+  if(!currentId||!currentPin){showModal("প্রবেশ প্রয়োজন","আগে Person ID ও PIN দিয়ে প্রবেশ করুন।");return;}
+  const text=$("a_memory_text").value.trim(),files=selected.aMemory;
+  if(!text&&!files.length){showModal("স্মৃতি খালি","লেখা অথবা অন্তত একটি ছবি যোগ করুন।");return;}
+  loading(true,"স্মৃতি সংরক্ষণ হচ্ছে","আপনার নতুন স্মৃতি যোগ করা হচ্ছে...");
+  const storageServer=currentPerson?.storageServer||chooseStorage();
+  if(files.length)await uploadFiles(files,storageServer);
+  if(text)await api("/api/person/memory/add","POST",{id:currentId,pin:currentPin,text});
+  $("a_memory_text").value="";selected.aMemory=[];renderPhotos("aMemory","a_mem_preview","a_mem_count");
+  const result=await api("/api/person/pin/verify","POST",{id:currentId,pin:currentPin});
+  currentMemories=result.memories||[];renderMemories(currentMemories);
+  await refreshDriveGallery("driveGalleryAccess");
+  setProgress(100);loading(false);
+  showModal("স্মৃতি সংরক্ষিত হয়েছে","আপনার নতুন স্মৃতি সফলভাবে যোগ করা হয়েছে।");
+ }catch(error){loading(false);showError(error);}
+}
+
+/* ================= LOAD PROFILE FOR UPDATE ================= */
+
+async function loadUpdateProfile(){
+ try{
+  const id=$("u_id").value.trim();
+  const pin=$("u_pin").value.trim();
+  if(!id||!pin){showModal("তথ্য প্রয়োজন","Person ID ও বর্তমান PIN লিখুন।");return}
+
+  loading(true,"প্রোফাইল যাচাই হচ্ছে","তথ্য লোড করা হচ্ছে...");
+  const result=await api("/api/person/pin/verify","POST",{id,pin});
+  if(!result.authorized)throw new Error("Person ID অথবা PIN সঠিক নয়।");
+
+  currentId=id;currentPin=pin;
+  currentPerson=result.person||{};
+  const p=currentPerson;
+
+  $("u_name").value=p.name||"";
+  $("u_father").value=p.father||"";
+  $("u_village").value=p.village||"";
+  $("u_upazilla").value=p.upazilla||"";
+  $("u_zilla").value=p.zilla||"";
+  $("u_dob").value=p.dateOfBirth||"";
+  $("u_gender").value=p.gender||"";
+  $("u_status").value=(p.status==="deceased"||p.status==="dead"||p.deathDate)?"deceased":"alive";
+  $("u_death").value=p.deathDate||"";
+  toggleDeath("u");
+
+  renderPersonSummary("updateSummary",p,id);
+  $("updateForm").classList.remove("hidden");
+  await refreshDriveGallery("driveGalleryUpdate");
+  loading(false);
+ }catch(error){loading(false);showError(error)}
+}
+
+/* ================= UPDATE PROFILE ================= */
+
+async function updateProfile(){
+ try{
+  if(!currentId||!currentPin){showModal("প্রবেশ প্রয়োজন","আগে প্রোফাইল লোড করুন।");return}
+
+  const name=$("u_name").value.trim();
+  const father=$("u_father").value.trim();
+  const village=$("u_village").value.trim();
+  const upazilla=$("u_upazilla").value.trim();
+  const zilla=$("u_zilla").value.trim();
+  const dob=$("u_dob").value;
+  const status=$("u_status").value;
+  const deathDate=$("u_death").value;
+
+  if(!name||!father||!village||!upazilla||!zilla||!dob){
+   showModal("তথ্য অসম্পূর্ণ","প্রয়োজনীয় সব তথ্য পূরণ করুন।");return;
+  }
+  if(status==="deceased"&&!deathDate){showModal("মৃত্যুর তারিখ প্রয়োজন","মৃত ব্যক্তির মৃত্যুর তারিখ দিন।");return}
+
+  loading(true,"প্রোফাইল আপডেট হচ্ছে","তথ্য সংরক্ষণ করা হচ্ছে...");
+  setProgress(65);
+  await api("/api/person/profile/update","POST",{
+   id:currentId,pin:currentPin,
+   name,father,village,upazilla,zilla,
+   dateOfBirth:dob,
+   gender:$("u_gender").value,
+   status,
+   deathDate:status==="deceased"?deathDate:""
   });
+
+  currentPerson={...currentPerson,name,father,village,upazilla,zilla,dateOfBirth:dob,gender:$("u_gender").value,status,deathDate:status==="deceased"?deathDate:""};
+  savePersonCache({id:currentId,name,storageServer:currentPerson.storageServer});
+  renderPersonSummary("updateSummary",currentPerson,currentId);
+
+  setProgress(100);
+  loading(false);
+  showModal("আপডেট সম্পন্ন","প্রোফাইলের তথ্য সফলভাবে পরিবর্তন করা হয়েছে।");
+ }catch(error){loading(false);showError(error)}
 }
 
-/* =========================================================
-   UPLOAD PHOTOS TO GOOGLE APPS SCRIPT
-========================================================= */
+/* ================= CHANGE PIN ================= */
 
-async function uploadPhotosToStorage(storage, personId, filesData) {
-  const uploadPayload = {
-    personId: personId,
-    files: filesData
-  };
+async function changePin(){
+ try{
+  if(!currentId||!currentPin){showModal("প্রবেশ প্রয়োজন","আগে প্রোফাইল লোড করুন।");return}
+  const newPin=$("u_new_pin").value;
+  const confirmPin=$("u_new_pin2").value;
 
-  /*
-    আগের Google Apps Script upload পদ্ধতি রাখা হয়েছে।
-    no-cors response থেকে server-এর প্রকৃত success
-    যাচাই করা যায় না।
-  */
+  if(!validPin(newPin)){showModal("PIN সঠিক নয়","নতুন PIN ৪–১২ সংখ্যার হতে হবে।");return}
+  if(newPin!==confirmPin){showModal("PIN মিলছে না","দুই জায়গায় একই নতুন PIN লিখুন।");return}
+  if(newPin===currentPin){showModal("একই PIN","নতুন PIN আগের PIN থেকে আলাদা দিন।");return}
 
-  await fetch(storage.upload, {
-    method: "POST",
-    mode: "no-cors",
-    headers: {
-      "Content-Type": "text/plain;charset=utf-8"
-    },
-    body: JSON.stringify(uploadPayload)
+  loading(true,"PIN পরিবর্তন হচ্ছে","নিরাপদে সংরক্ষণ করা হচ্ছে...");
+  await api("/api/person/pin/update","POST",{
+   id:currentId,
+   currentPin,
+   newPin
   });
+
+  currentPin=newPin;
+  saveActiveLogin(currentId,newPin,rememberCurrentLogin);
+  $("u_pin").value=newPin;
+  $("u_new_pin").value="";
+  $("u_new_pin2").value="";
+  loading(false);
+  showModal("PIN পরিবর্তন হয়েছে","আপনার নতুন PIN সংরক্ষণ করা হয়েছে।");
+ }catch(error){loading(false);showError(error)}
 }
 
-/* =========================================================
-   SUBMIT INFORMATION THROUGH WORKER API
-========================================================= */
+/* ================= COPY + STARTUP ================= */
 
-async function submitInformation() {
-  if (isSubmitting) return;
-
-  if (!validateForm()) return;
-
-  const confirmed = confirm(
-    "আপনি কি নিশ্চিত যে দেওয়া সব তথ্য সঠিক " +
-    "এবং ছবিগুলো সঠিক ব্যক্তির?"
-  );
-
-  if (!confirmed) return;
-
-  isSubmitting = true;
-
-  const submitBtn = document.getElementById("submitBtn");
-  const backBtn = document.getElementById("backBtn");
-
-  submitBtn.disabled = true;
-  backBtn.disabled = true;
-
-  showStep("step3");
-
-  document.getElementById("progressBox").style.display =
-    "block";
-
-  updateProgress(5, "তথ্য প্রস্তুত করা হচ্ছে...");
-
-  try {
-    const personId = generatedPersonId;
-
-    /* STEP 1: SELECT STORAGE */
-
-    selectedStorage = selectStorage();
-
-    updateProgress(
-      12,
-      "Storage " + selectedStorage.id +
-      " নির্বাচন করা হয়েছে..."
-    );
-
-    /* STEP 2: CONVERT PHOTOS */
-
-    const filesData = [];
-
-    for (let i = 0; i < selectedFiles.length; i++) {
-      const file = selectedFiles[i];
-
-      updateProgress(
-        15 + Math.round((i / selectedFiles.length) * 25),
-        `ছবি প্রস্তুত হচ্ছে (${i + 1}/${selectedFiles.length})...`
-      );
-
-      const base64 = await fileToBase64(file);
-
-      filesData.push({
-        name: file.name,
-        mimeType: file.type,
-        data: base64
-      });
-    }
-
-    /* STEP 3: UPLOAD PHOTOS */
-
-    updateProgress(
-      45,
-      "Storage " + selectedStorage.id +
-      "-এ ছবি পাঠানো হচ্ছে..."
-    );
-
-    await uploadPhotosToStorage(
-      selectedStorage,
-      personId,
-      filesData
-    );
-
-    /*
-      সতর্কতা:
-      no-cors mode-এ Google Apps Script-এর প্রকৃত
-      success response browser থেকে যাচাই করা যায় না।
-    */
-
-    /* STEP 4: PREPARE PERSON DATA */
-
-    updateProgress(65, "ব্যক্তির তথ্য প্রস্তুত করা হচ্ছে...");
-
-    const statusInput = document.querySelector(
-      'input[name="status"]:checked'
-    );
-
-    const isAlive = statusInput.value === "true";
-
-    const now = new Date();
-
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Dhaka",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(now);
-
-    const personData = {
-      id: personId,
-
-      name: document.getElementById("name").value.trim(),
-
-      father: document.getElementById("father").value.trim(),
-
-      village: document.getElementById("village").value.trim(),
-
-      upazilla: document.getElementById("upazilla").value.trim(),
-
-      zilla: document.getElementById("zilla").value.trim(),
-
-      dateOfBirth:
-        document.getElementById("dateOfBirth").value,
-
-      deathDate: isAlive
-        ? ""
-        : document.getElementById("deathDate").value,
-
-      status: isAlive,
-
-      key: "",
-
-      visibility: "private",
-
-      todayDate: today,
-
-      reviewStatus: "under_review",
-
-      storageServer: selectedStorage.id
-    };
-
-    /* STEP 5: SAVE THROUGH WORKER API */
-
-    updateProgress(
-      80,
-      "Worker API দিয়ে তথ্য সংরক্ষণ করা হচ্ছে..."
-    );
-
-    const apiResponse = await fetch(
-      WEB_API_URL + "/api/person/create",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(personData)
-      }
-    );
-
-    let apiResult;
-
-    try {
-      apiResult = await apiResponse.json();
-    } catch {
-      throw new Error(
-        "Worker API থেকে সঠিক response পাওয়া যায়নি।"
-      );
-    }
-
-    if (
-      !apiResponse.ok ||
-      apiResult.success !== true
-    ) {
-      throw new Error(
-        apiResult.message ||
-        "তথ্য সংরক্ষণ করা যায়নি (HTTP " +
-        apiResponse.status +
-        ")"
-      );
-    }
-
-    /* STEP 6: SUCCESS */
-
-    updateProgress(100, "তথ্য সফলভাবে সংরক্ষণ করা হয়েছে।");
-
-    document.getElementById("finalPersonId").textContent =
-      personId;
-
-    showStep("step4");
-
-  } catch (error) {
-    console.error("Submission error:", error);
-
-    alert(
-      "তথ্য জমা দেওয়ার সময় সমস্যা হয়েছে।\n\n" +
-      (error.message || "ইন্টারনেট সংযোগ পরীক্ষা করুন।")
-    );
-
-    showStep("step2");
-
-    submitBtn.disabled = false;
-    backBtn.disabled = false;
-
-  } finally {
-    isSubmitting = false;
-  }
+async function copyText(text){
+ try{
+  await navigator.clipboard.writeText(text);
+  showModal("কপি হয়েছে","Person ID কপি করা হয়েছে।");
+ }catch(e){showModal("কপি করা যায়নি","Person ID হাতে লিখে সংরক্ষণ করুন: "+text)}
 }
 
-/* =========================================================
-   INITIALIZE
-========================================================= */
-
-setupStorageDropdown();
-
+async function autoLogin(){
+ renderSavedPeople();
+ const saved=getSavedPeople();
+ if(saved.length){$("a_id").value=saved[0].id;$("u_id").value=saved[0].id;}
+ const active=getActiveLogin();
+ if(!active)return;
+ $("a_id").value=active.id;$("a_pin").value=active.pin;$("u_id").value=active.id;$("u_pin").value=active.pin;
+ try{
+  loading(true,"স্বয়ংক্রিয় প্রবেশ","আপনার সংরক্ষিত পরিচয় যাচাই করা হচ্ছে...");
+  const result=await api("/api/person/pin/verify","POST",{id:active.id,pin:active.pin});
+  if(!result.authorized)throw new Error("Saved login expired");
+  currentId=active.id;currentPin=active.pin;rememberCurrentLogin=true;currentPerson=result.person||{};currentMemories=result.memories||[];
+  savePersonCache({id:currentId,name:currentPerson.name,storageServer:currentPerson.storageServer});
+  renderPersonSummary("personSummary",currentPerson,currentId);renderMemories(currentMemories);
+  $("accessResult").classList.remove("hidden");
+  await refreshDriveGallery("driveGalleryAccess");
+  document.querySelector('[data-mode="access"]').click();
+  loading(false);
+ }catch(error){localStorage.removeItem(ACTIVE_LOGIN_KEY);loading(false);}
+}
+autoLogin();
 </script>
-
-
 </body>
 </html>
