@@ -29,6 +29,226 @@ export default {
           status: "online"
         });
       }
+      // ============================================================
+// DEYALER IMAGE VIEW API
+// GET /api/{PersonID}/view/
+// Example: /api/TasfiaJannat/view/
+// ============================================================
+
+const imageViewMatch = path.match(
+  /^\/api\/([^/]+)\/view\/?$/i
+);
+
+if (imageViewMatch && request.method === "GET") {
+
+  let id;
+
+  try {
+    id = getValidId(
+      decodeURIComponent(imageViewMatch[1])
+    );
+  } catch {
+    id = null;
+  }
+
+  if (!id) {
+    return json({
+      success: false,
+      message: "Invalid Person ID"
+    }, 400);
+  }
+
+  const person = await firebaseGet(
+    `/people/${encodeURIComponent(id)}`,
+    env
+  );
+
+  if (!person) {
+    return json({
+      success: false,
+      message: "Person not found"
+    }, 404);
+  }
+
+  // Private profile access:
+  // Authorization: Bearer ACCESS_KEY
+  if (person.visibility !== "public") {
+
+    const authorization =
+      request.headers.get("Authorization") || "";
+
+    const match = authorization.match(
+      /^Bearer\s+(.+)$/i
+    );
+
+    const suppliedKey = match
+      ? match[1].trim()
+      : "";
+
+    if (
+      !suppliedKey ||
+      suppliedKey !== String(person.key || "")
+    ) {
+      return json({
+        success: false,
+        message: "Private profile access required"
+      }, 403);
+    }
+  }
+
+  const requestedServer = String(
+    url.searchParams.get("server") || "all"
+  ).toUpperCase();
+
+  const servers = [];
+
+  if (
+    requestedServer === "A" ||
+    requestedServer === "B"
+  ) {
+    servers.push(requestedServer);
+  } else {
+    // Preferred storage first, then the other storage.
+    const preferred =
+      person.storageServer === "B" ? "B" : "A";
+
+    servers.push(preferred);
+    servers.push(preferred === "A" ? "B" : "A");
+  }
+
+  const allImages = [];
+  const errors = [];
+
+  for (const server of servers) {
+
+    const viewUrl =
+      server === "A"
+        ? env.IMAGE_VIEW_A_URL
+        : env.IMAGE_VIEW_B_URL;
+
+    if (!viewUrl) {
+      errors.push("Storage " + server + " is not configured");
+      continue;
+    }
+
+    try {
+
+      const endpoint = new URL(viewUrl);
+
+      endpoint.searchParams.set("id", id);
+      endpoint.searchParams.set("_", String(Date.now()));
+
+      const response = await fetch(endpoint.toString(), {
+        method: "GET",
+        headers: {
+          "Accept": "application/json"
+        },
+        redirect: "follow"
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "Storage " + server + " returned HTTP " +
+          response.status
+        );
+      }
+
+      const raw = await response.text();
+
+      let data;
+
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        const start = raw.indexOf("{");
+        const end = raw.lastIndexOf("}");
+
+        if (start < 0 || end < start) {
+          throw new Error("Invalid JSON response");
+        }
+
+        data = JSON.parse(
+          raw.slice(start, end + 1)
+        );
+      }
+
+      if (
+        !data ||
+        data.success === false ||
+        !Array.isArray(data.images)
+      ) {
+        throw new Error(
+          data?.message || "Invalid image list"
+        );
+      }
+
+      for (const photo of data.images) {
+
+        if (
+          !photo ||
+          typeof photo.url !== "string" ||
+          !isHttpUrl(photo.url)
+        ) {
+          continue;
+        }
+
+        allImages.push({
+          id: String(photo.id || ""),
+          name: String(
+            photo.name || "স্মৃতির ছবি"
+          ),
+          url: photo.url,
+          mimeType: String(
+            photo.mimeType || "image/jpeg"
+          ),
+          storageServer: server
+        });
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Image View Storage " + server + ":",
+        error
+      );
+
+      errors.push(
+        "Storage " + server + ": " + error.message
+      );
+    }
+  }
+
+  // Remove duplicate image URLs.
+  const uniqueImages = [];
+  const seenImages = new Set();
+
+  for (const photo of allImages) {
+    if (seenImages.has(photo.url)) continue;
+
+    seenImages.add(photo.url);
+    uniqueImages.push(photo);
+  }
+
+  if (
+    uniqueImages.length === 0 &&
+    errors.length === servers.length
+  ) {
+    return json({
+      success: false,
+      id,
+      message: "ছবি লোড করা যায়নি",
+      errors
+    }, 502);
+  }
+
+  return json({
+    success: true,
+    id,
+    count: uniqueImages.length,
+    images: uniqueImages
+  });
+}
+      
 
       // PERSON ID CHECK
       if (path === "/api/person/check" && request.method === "GET") {
