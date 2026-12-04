@@ -262,28 +262,162 @@ export default {
           }, 502);
         }
 
-        const headers = new Headers(corsHeaders());
+        // ============================================================
+// WATERMARK IMAGE RESPONSE
+// ============================================================
 
-        headers.set("Content-Type", contentType);
-        headers.set("X-Content-Type-Options", "nosniff");
-        headers.set("Content-Disposition", "inline");
-        headers.set(
-          "Cache-Control",
-          person.visibility === "public"
-            ? "public, max-age=3600"
-            : "private, no-store"
-        );
+const imageBuffer = await imageResponse.arrayBuffer();
+const imageBytes = new Uint8Array(imageBuffer);
 
-        headers.set(
-          "X-Image-Storage",
-          matchedPhoto.storageServer
-        );
+const dimensions = getImageDimensions(
+  imageBytes,
+  contentType
+);
 
-        return new Response(imageResponse.body, {
-          status: 200,
-          headers
-        });
-      }
+const width = dimensions.width;
+const height = dimensions.height;
+
+// Convert original image to Base64.
+// This keeps the Google Drive URL hidden inside the response.
+const imageBase64 = bytesToBase64(imageBytes);
+
+const safeName = escapeXml(
+  String(person.name || person.id || "অজানা ব্যক্তি")
+);
+
+const birthDate = formatDateBn(person.dateOfBirth);
+
+const deathDate = isAlive(person)
+  ? ""
+  : formatDateBn(person.deathDate);
+
+const dateText = deathDate
+  ? `জন্ম: ${birthDate}  |  মৃত্যু: ${deathDate}`
+  : `জন্ম: ${birthDate}`;
+
+const safeDate = escapeXml(dateText);
+
+// Responsive watermark sizes.
+const fontSize = Math.max(
+  16,
+  Math.min(42, Math.round(width * 0.035))
+);
+
+const smallFont = Math.max(
+  12,
+  Math.round(fontSize * 0.58)
+);
+
+const padding = Math.round(width * 0.035);
+const bandHeight = Math.max(
+  85,
+  Math.round(height * 0.17)
+);
+
+const brandY = height - Math.round(bandHeight * 0.45);
+const nameY = height - Math.round(bandHeight * 0.58);
+const dateY = height - Math.round(bandHeight * 0.25);
+
+const svg = `
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="${width}"
+     height="${height}"
+     viewBox="0 0 ${width} ${height}">
+
+  <image
+    x="0"
+    y="0"
+    width="${width}"
+    height="${height}"
+    xlink:href="data:${contentType};base64,${imageBase64}"
+    preserveAspectRatio="none"
+  />
+
+  <defs>
+    <linearGradient id="watermarkBackground"
+                    x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+
+  <rect
+    x="0"
+    y="${height - bandHeight}"
+    width="${width}"
+    height="${bandHeight}"
+    fill="url(#watermarkBackground)"
+  />
+
+  <!-- LEFT: DEYALER -->
+  <text
+    x="${padding}"
+    y="${brandY}"
+    fill="#ffffff"
+    font-size="${fontSize}"
+    font-weight="700"
+    font-family="Noto Sans Bengali, Noto Sans, sans-serif"
+    dominant-baseline="middle"
+  >স্মৃতির দেয়াল</text>
+
+  <!-- RIGHT: PERSON NAME -->
+  <text
+    x="${width - padding}"
+    y="${nameY}"
+    fill="#ffffff"
+    font-size="${fontSize}"
+    font-weight="700"
+    font-family="Noto Sans Bengali, Noto Sans, sans-serif"
+    text-anchor="end"
+    dominant-baseline="middle"
+    textLength="${Math.min(
+      Math.round(width * 0.48),
+      Math.max(1, safeName.length * fontSize * 0.9)
+    )}"
+    lengthAdjust="spacingAndGlyphs"
+  >${safeName}</text>
+
+  <!-- RIGHT: BIRTH / DEATH DATE -->
+  <text
+    x="${width - padding}"
+    y="${dateY}"
+    fill="#eeeeee"
+    font-size="${smallFont}"
+    font-family="Noto Sans Bengali, Noto Sans, sans-serif"
+    text-anchor="end"
+    dominant-baseline="middle"
+  >${safeDate}</text>
+
+</svg>
+`;
+
+const headers = new Headers(corsHeaders());
+
+headers.set(
+  "Content-Type",
+  "image/svg+xml; charset=utf-8"
+);
+
+headers.set("X-Content-Type-Options", "nosniff");
+headers.set("Content-Disposition", "inline");
+
+headers.set(
+  "Cache-Control",
+  person.visibility === "public"
+    ? "public, max-age=3600"
+    : "private, no-store"
+);
+
+headers.set(
+  "X-Image-Storage",
+  matchedPhoto.storageServer
+);
+
+return new Response(svg, {
+  status: 200,
+  headers
+});
 
       
 
@@ -1630,6 +1764,204 @@ function arrayBufferToBase64Url(buffer) {
     .replace(/=+$/g, "");
 }
 
+// ============================================================
+// DEYALER WATERMARK HELPERS
+// ============================================================
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(
+      ...bytes.subarray(i, i + chunkSize)
+    );
+  }
+
+  return btoa(binary);
+}
+
+
+function escapeXml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+
+function formatDateBn(value) {
+  if (!value) return "তারিখ নেই";
+
+  const parts = String(value).trim().split("-");
+
+  if (parts.length !== 3) {
+    return String(value);
+  }
+
+  const [year, month, day] = parts;
+
+  if (!year || !month || !day) {
+    return String(value);
+  }
+
+  return `${day}-${month}-${year}`;
+}
+
+
+// ============================================================
+// IMAGE DIMENSIONS: PNG / JPEG / WEBP
+// ============================================================
+
+function getImageDimensions(bytes, contentType) {
+  try {
+
+    // PNG
+    if (
+      contentType.includes("png") &&
+      bytes.length >= 24
+    ) {
+      const view = new DataView(
+        bytes.buffer,
+        bytes.byteOffset,
+        bytes.byteLength
+      );
+
+      return {
+        width: view.getUint32(16),
+        height: view.getUint32(20)
+      };
+    }
+
+    // JPEG
+    if (
+      contentType.includes("jpeg") ||
+      contentType.includes("jpg")
+    ) {
+      let offset = 2;
+
+      while (offset < bytes.length) {
+
+        if (bytes[offset] !== 0xFF) {
+          offset++;
+          continue;
+        }
+
+        const marker = bytes[offset + 1];
+
+        const segmentLength =
+          (bytes[offset + 2] << 8) |
+          bytes[offset + 3];
+
+        const isStartOfFrame = [
+          0xC0, 0xC1, 0xC2, 0xC3,
+          0xC5, 0xC6, 0xC7,
+          0xC9, 0xCA, 0xCB,
+          0xCD, 0xCE, 0xCF
+        ].includes(marker);
+
+        if (isStartOfFrame) {
+          return {
+            height:
+              (bytes[offset + 5] << 8) |
+              bytes[offset + 6],
+
+            width:
+              (bytes[offset + 7] << 8) |
+              bytes[offset + 8]
+          };
+        }
+
+        if (!segmentLength) break;
+
+        offset += 2 + segmentLength;
+      }
+    }
+
+    // WEBP
+    if (
+      contentType.includes("webp") &&
+      bytes.length >= 30
+    ) {
+      const view = new DataView(
+        bytes.buffer,
+        bytes.byteOffset,
+        bytes.byteLength
+      );
+
+      const type = String.fromCharCode(
+        bytes[12],
+        bytes[13],
+        bytes[14],
+        bytes[15]
+      );
+
+      // VP8X
+      if (type === "VP8X") {
+        return {
+          width:
+            1 +
+            bytes[24] +
+            (bytes[25] << 8) +
+            (bytes[26] << 16),
+
+          height:
+            1 +
+            bytes[27] +
+            (bytes[28] << 8) +
+            (bytes[29] << 16)
+        };
+      }
+
+      // VP8
+      if (
+        type === "VP8 " &&
+        bytes.length >= 30
+      ) {
+        return {
+          width:
+            view.getUint16(26, true) & 0x3FFF,
+
+          height:
+            view.getUint16(28, true) & 0x3FFF
+        };
+      }
+
+      // VP8L
+      if (
+        type === "VP8L" &&
+        bytes.length >= 25
+      ) {
+        const b1 = bytes[21];
+        const b2 = bytes[22];
+        const b3 = bytes[23];
+        const b4 = bytes[24];
+
+        return {
+          width:
+            1 + (((b2 & 0x3F) << 8) | b1),
+
+          height:
+            1 +
+            (((b4 & 0x0F) << 10) |
+            (b3 << 2) |
+            ((b2 & 0xC0) >> 6))
+        };
+      }
+    }
+
+  } catch (error) {
+    console.error("Image dimension error:", error);
+  }
+
+  // Fallback for unsupported formats.
+  return {
+    width: 1200,
+    height: 1600
+  };
+}
 
 // ============================================================
 // JSON RESPONSE
