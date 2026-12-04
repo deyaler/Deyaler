@@ -418,7 +418,7 @@ return new Response(svg, {
   status: 200,
   headers
 });
-
+}
       
 
       // PERSON ID CHECK
