@@ -31,6 +31,190 @@ export default {
       }
       
       // ============================================================
+      // DEYALER IMAGE LIST API
+      // GET /api/{PersonID}/view/
+      // Returns all images through this Worker.
+      // ============================================================
+
+      const imageListMatch = path.match(
+        /^\/api\/([^/]+)\/view\/?$/
+      );
+
+      if (imageListMatch && request.method === "GET") {
+        let personId;
+
+        try {
+          personId = getValidId(
+            decodeURIComponent(imageListMatch[1])
+          );
+        } catch {
+          personId = null;
+        }
+
+        if (!personId) {
+          return json({
+            success: false,
+            message: "Invalid Person ID"
+          }, 400);
+        }
+
+        const person = await firebaseGet(
+          `/people/${encodeURIComponent(personId)}`,
+          env
+        );
+
+        if (!person) {
+          return json({
+            success: false,
+            message: "Person not found"
+          }, 404);
+        }
+
+        // Preserve private and family profile access rules.
+        if (person.visibility !== "public") {
+          const authorization =
+            request.headers.get("Authorization") || "";
+
+          const match = authorization.match(
+            /^Bearer\s+(.+)$/i
+          );
+
+          const suppliedKey = match
+            ? match[1].trim()
+            : "";
+
+          if (
+            !suppliedKey ||
+            suppliedKey !== String(person.key || "")
+          ) {
+            return json({
+              success: false,
+              message: "Private profile access required"
+            }, 403);
+          }
+        }
+
+        const storageConfigs = [
+          { id: "A", url: env.IMAGE_VIEW_A_URL },
+          { id: "B", url: env.IMAGE_VIEW_B_URL }
+        ];
+
+        const allImages = [];
+        const errors = [];
+        let details = "";
+
+        for (const storage of storageConfigs) {
+          if (!storage.url) {
+            errors.push(
+              `Storage ${storage.id} is not configured`
+            );
+            continue;
+          }
+
+          try {
+            const endpoint = new URL(storage.url);
+
+            endpoint.searchParams.set("id", personId);
+            endpoint.searchParams.set("_", String(Date.now()));
+
+            const response = await fetch(endpoint.toString(), {
+              method: "GET",
+              headers: {
+                "Accept": "application/json"
+              },
+              redirect: "follow"
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+
+            const raw = await response.text();
+            let data;
+
+            try {
+              data = JSON.parse(raw);
+            } catch {
+              const start = raw.indexOf("{");
+              const end = raw.lastIndexOf("}");
+
+              if (start < 0 || end < start) {
+                throw new Error("Invalid JSON response");
+              }
+
+              data = JSON.parse(raw.slice(start, end + 1));
+            }
+
+            if (
+              !data ||
+              data.success === false ||
+              !Array.isArray(data.images)
+            ) {
+              throw new Error(
+                data?.message || "Invalid image list"
+              );
+            }
+
+            if (!details && data.details) {
+              details = String(data.details);
+            }
+
+            for (const photo of data.images) {
+              if (!photo || !photo.id) continue;
+
+              const imageId = String(photo.id);
+
+              // Keep only IDs accepted by the single-image API.
+              if (!/^[A-Za-z0-9_-]{20,}$/.test(imageId)) {
+                continue;
+              }
+
+              allImages.push({
+                ...photo,
+                id: imageId,
+                storageServer: storage.id,
+                url:
+                  `${url.origin}/api/` +
+                  `${encodeURIComponent(personId)}/` +
+                  `${encodeURIComponent(imageId)}`
+              });
+            }
+
+          } catch (error) {
+            console.error(
+              `Image List Storage ${storage.id}:`,
+              error
+            );
+
+            errors.push(
+              `Storage ${storage.id}: ${error.message}`
+            );
+          }
+        }
+
+        // Remove duplicate image IDs.
+        const uniqueImages = [];
+        const seenImageIds = new Set();
+
+        for (const photo of allImages) {
+          if (seenImageIds.has(photo.id)) continue;
+
+          seenImageIds.add(photo.id);
+          uniqueImages.push(photo);
+        }
+
+        return json({
+          success: true,
+          personId,
+          count: uniqueImages.length,
+          details,
+          images: uniqueImages,
+          errors
+        });
+      }
+
+      
+      // ============================================================
       // DEYALER SINGLE IMAGE PROXY API
       // GET /api/{PersonID}/{ImageID}
       // Example: /api/bipul/1JVkQ9ZfQ5Mr9rODKoEOfnSFR-K54pGa9
