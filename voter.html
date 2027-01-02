@@ -87,7 +87,7 @@ dialog{width:min(560px,94vw);max-height:90vh;border:1px solid var(--ln);border-r
 </style>
 </head>
 <body>
-<header><h1>🗳️ MBBD TEAM</h1><button id="th" aria-label="থিম">🌓</button></header>
+<header><h1>🗳️ MBBD Hossainpur</h1><button id="th" aria-label="থিম">🌓</button></header>
 <nav id="nav"></nav><main id="m"></main><dialog id="dg"></dialog><div id="toast"></div><div id="off"></div>
 <script>
 const $=s=>document.querySelector(s),
@@ -105,14 +105,26 @@ function errText(s,m){
  if(/expired/.test(m))return'টোকেনের মেয়াদ শেষ বা নিষ্ক্রিয়।';
  if(/Area forbidden/.test(m))return'এই এলাকায় আপনার প্রবেশাধিকার নেই।';
  return({401:'এই কাজের অনুমতি নেই।',403:'প্রবেশ নিষিদ্ধ: '+m,404:'কোনো তথ্য পাওয়া যায়নি।',429:'ঘণ্টাভিত্তিক অনুরোধ সীমা শেষ। পরে চেষ্টা করুন।',503:'সার্ভার রক্ষণাবেক্ষণে আছে।'})[s]||`ত্রুটি ${s}: ${m}`}
+/* browser cache (IndexedDB) + স্থায়ী ডিভাইস আইডি */
+const TTL=12*36e5;
+const DID=/^[A-Z2-9]{8}$/.test(store('did'))?store('did'):(()=>{const d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');store('did',d);return d})();
+const idb=new Promise(res=>{try{const o=indexedDB.open('mbbd',1);o.onupgradeneeded=()=>o.result.createObjectStore('api');o.onsuccess=()=>res(o.result);o.onerror=()=>res(null)}catch{res(null)}});
+const db=async(mode,fn)=>{const d=await idb;if(!d)return;return new Promise(res=>{try{const r=fn(d.transaction('api',mode).objectStore('api'));r.onsuccess=()=>res(r.result);r.onerror=()=>res()}catch{res()}})};
+const stale=()=>store('since',String(Date.now()));
+document.addEventListener('click',e=>{if(e.target.closest?.('#rf'))stale()},true);
 function api(path,method='GET',body){
  const k=method+path;if(method==='GET'&&flight.has(k))return flight.get(k);
  const p=(async()=>{let r,j;
-  const h={};if(cfg.t)h.Authorization='Bearer '+cfg.t;if(body)h['Content-Type']='application/json';
-  try{r=await fetch(cfg.u+path,{method,headers:h,cache:'no-store',body:body&&JSON.stringify(body)})}catch{throw Error('নেটওয়ার্ক সংযোগ ব্যর্থ। ইন্টারনেট দেখুন।')}
+  const live=method!=='GET'||path==='/auth/me'||path==='/health',t0=Date.now(),ck=cfg.u+'|'+cfg.t+'|'+(me?me.name+me.allowed_areas:'')+'|'+path;
+  const hit=live?null:await db('readonly',s=>s.get(ck));
+  if(hit&&hit.t>+(store('since')||0)&&t0-hit.t<TTL)return hit.j;
+  const h={'X-Device-Id':DID};if(cfg.t)h.Authorization='Bearer '+cfg.t;if(body)h['Content-Type']='application/json';
+  try{r=await fetch(cfg.u+path,{method,headers:h,cache:'no-store',body:body&&JSON.stringify(body)})}catch{if(hit){toast('অফলাইন: সেভ করা তথ্য দেখানো হচ্ছে।');return hit.j}throw Error('নেটওয়ার্ক সংযোগ ব্যর্থ। ইন্টারনেট দেখুন।')}
   try{j=await r.json()}catch{throw Error('সার্ভার থেকে অবৈধ উত্তর ('+r.status+')')}
   if(j.authorized===false&&path!=='/auth/me'&&path!=='/health')lock('অনুমোদন বাতিল হয়েছে।');
-  if(!r.ok||j.success===false)throw Error(errText(r.status,j.message||''));return j})().finally(()=>flight.delete(k));
+  if(!r.ok||j.success===false)throw Error(errText(r.status,j.message||''));
+  if(!live)await db('readwrite',s=>s.put({t:t0,j},ck));else if(method!=='GET'&&!path.startsWith('/ai'))stale();
+  return j})().finally(()=>flight.delete(k));
  flight.set(k,p);return p}
 const q=o=>'?'+new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null));
 const allowed=a=>!me||me.allowed_areas.includes('*')||me.allowed_areas.some(x=>x.trim().toLowerCase()===a.trim().toLowerCase());
@@ -313,12 +325,12 @@ textarea{width:100%;font:inherit;background:var(--card);color:var(--tx);border:1
 <div id="lg"></div>
 <script>
 cfg.u='https://api.jannatsonaamar.workers.dev';
-function lock(msg){store('sess','');me=null;V=[];sel.clear();S=null;seq++;$('#m').innerHTML='';$('#dg').close();showLogin(msg)}
+function lock(msg){db('readwrite',s=>s.clear());store('sess','');me=null;V=[];sel.clear();S=null;seq++;$('#m').innerHTML='';$('#dg').close();showLogin(msg)}
 function showLogin(msg){document.body.classList.add('lk');$('#lg').innerHTML=`<div class="c"><div class="logo">🗳️</div><h1>MBBD Hossainpur</h1><p class="mu">শুধু অনুমোদিত ব্যবহারকারীর জন্য</p>${msg?`<p class="b x">${esc(msg)}</p>`:''}<button class="p" id="in">প্রবেশ করুন</button><details><summary class="mu">টোকেন দিয়ে প্রবেশ</summary><input id="tk" type="password" placeholder="অ্যাক্সেস টোকেন" autocomplete="off"></details><div id="ip"></div><p class="mu">MBBD TEAM, 01723068952</p></div>`;$('#in').onclick=e=>busy(e.target,login)}
 async function enter(){const u=await api('/auth/me');if(!u.authorized)return false;me=u;store('sess',String(Date.now()));document.body.classList.remove('lk');route();return true}
 async function login(){const t=$('#tk').value.trim();if(t)cfg.t=t;
- try{if(await enter()){store('cfg',JSON.stringify(cfg));return}const h=await api('/health');$('#ip').innerHTML=`<p class="b x">এই সংযোগ অনুমোদিত নয়</p><p>আপনার IP: <b>${esc(h.ip)}</b> <button data-copy="${esc(h.ip)}">📋</button></p><p class="mu">অ্যাডমিনকে এই IP পাঠিয়ে অনুমোদন নিন।</p>`}catch(e){cfg.t='';store('cfg',JSON.stringify(cfg));toast(e.message)}}
-async function recheck(){if(!me)return;try{const u=await api('/auth/me');if(!u.authorized)lock('অনুমোদন বাতিল হয়েছে।')}catch{}}
+ try{if(await enter()){store('cfg',JSON.stringify(cfg));return}await api('/health');$('#ip').innerHTML=`<p class="b x">এই ডিভাইস অনুমোদিত নয়</p><p>আপনার ডিভাইস আইডি: <button id="cid" style="font-size:1.4em;letter-spacing:2px">${DID} 📋</button></p><p class="mu">অ্যাডমিনকে এই আইডি পাঠিয়ে অনুমোদন নিন।</p>`;$('#cid').onclick=()=>{const ok=()=>toast('আইডি কপি হয়েছে'),old=()=>{const t=document.createElement('textarea');t.value=DID;document.body.append(t);t.select();document.execCommand('copy')?ok():toast('কপি হয়নি');t.remove()};navigator.clipboard?navigator.clipboard.writeText(DID).then(ok,old):old()}}catch(e){cfg.t='';store('cfg',JSON.stringify(cfg));toast(e.message)}}
+let checked=Date.now();async function recheck(){if(!me||Date.now()-checked<3e5)return;checked=Date.now();try{const u=await api('/auth/me');if(!u.authorized)lock('অনুমোদন বাতিল হয়েছে।')}catch{}}
 setInterval(recheck,300000);document.addEventListener('visibilitychange',()=>document.hidden||recheck());
 
 P.set=['⚙️','অ্যাকাউন্ট',m=>{m.innerHTML=`<div class="c"><h2>${esc(me.name)}</h2><dl><dt>ভূমিকা</dt><dd>${esc(me.role)}</dd><dt>এলাকা</dt><dd>${me.allowed_areas.includes('*')?'সব এলাকা':esc(me.allowed_areas.join(', '))}</dd></dl><button class="p" id="out">লগআউট</button></div>`;$('#out').onclick=()=>{cfg.t='';store('cfg',JSON.stringify(cfg));lock('লগআউট হয়েছে।')}}];
@@ -383,7 +395,7 @@ P.ai=['✨','AI সহকারী',m=>{m.innerHTML=`<div id="ch"></div><div cla
  const need=()=>{const t=$('#pr').value.trim();if(!t)throw Error('আগে কিছু লিখুন।');return t},last=()=>[...chat].reverse().find(x=>!x.me)?.t||'';
  const send=e=>busy(e.target,async()=>{const t=need(),history=chat.slice(-4).map(x=>(x.me?'প্রশ্ন: ':'উত্তর: ')+x.t.slice(0,600)).join('\n'),r=await api('/ai/text','POST',{prompt:(history+'\nপ্রশ্ন: '+t).slice(-4000)});chat.push({me:1,t},{t:r.text});if($('#pr'))$('#pr').value='';paint()});
  $('#gen').onclick=send;m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('#pr').value=b.textContent;$('#gen').click()});
- $('#art').onclick=e=>busy(e.target,async()=>{const h={'Content-Type':'application/json'};if(cfg.t)h.Authorization='Bearer '+cfg.t;
+ $('#art').onclick=e=>busy(e.target,async()=>{const h={'Content-Type':'application/json','X-Device-Id':DID};if(cfg.t)h.Authorization='Bearer '+cfg.t;
   const r=await fetch(cfg.u+'/ai/image',{method:'POST',headers:h,body:JSON.stringify({prompt:'election poster background, no text, no people: '+need()})});if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||'ছবি তৈরি ব্যর্থ');
   const i=new Image;i.src=URL.createObjectURL(await r.blob());await i.decode();window.aiBg=i;i.style.width='100%';$('#ar')?.replaceChildren(i);toast('পোস্টারে এই ব্যাকগ্রাউন্ড ব্যবহার হবে।')});
  $('#cp').onclick=()=>navigator.clipboard.writeText(last()).then(()=>toast('কপি হয়েছে'),()=>toast('কপি হয়নি'));
@@ -420,7 +432,7 @@ const d3=P.dash[2];P.dash[2]=m=>{d3(m);const k=document.createElement('div');k.c
 P.set=['👤','অ্যাকাউন্ট',m=>run(m,async()=>{me=await api('/auth/me');setTimeout(()=>{const o=$('#out');if(o)o.onclick=()=>{cfg.t='';store('cfg',JSON.stringify(cfg));lock('লগআউট হয়েছে।')}});
  return`<div class="hero"><div class="av">${esc([...me.name][0])}</div><div><h2 style="margin:0">${esc(me.name)}</h2><div>${esc(me.role)}</div></div></div><div class="c"><dl>${[['লেবেল',me.label||'—'],['অনুমোদন','✅ অনুমোদিত'],['প্রবেশের ধরন',cfg.t?'টোকেন':'IP'],['IP',me.ip],['এলাকা',me.allowed_areas.includes('*')?'সব এলাকা':me.allowed_areas.join(', ')],['ঘণ্টার সীমা',bn(me.limit)],['ব্যবহার হয়েছে',bn(me.used)],['মেয়াদ',me.expires_at?new Date(me.expires_at).toLocaleDateString('bn-BD'):'সীমাহীন'],['সেশন শুরু',new Date(+store('sess')).toLocaleString('bn-BD')]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v??'—')}</dd>`).join('')}</dl><button class="p" id="out">লগআউট</button></div>`})];
 
-P.faq=['❓','সাধারণ প্রশ্ন',m=>{m.innerHTML=[['প্রবেশ করতে পারছি না','অ্যাডমিনকে আপনার IP বা টোকেন অনুমোদন করতে বলুন।'],['কিছু এলাকা দেখা যাচ্ছে না','আপনার অ্যাকাউন্টে শুধু অনুমোদিত এলাকা দেখায়।'],['স্লিপ কীভাবে প্রিন্ট করব','স্লিপ পেজে এলাকা ও টেমপ্লেট বাছুন, তারপর প্রিন্ট প্রিভিউ চাপুন। স্কেল ১০০% রাখুন।'],['QR স্ক্যান হচ্ছে না','ভালো প্রিন্টার ব্যবহার করুন এবং প্রতি পাতায় স্লিপ কমান।'],['SMS কি নিজে থেকে যায়','না। ফোনের SMS অ্যাপ খোলে, আপনাকে Send চাপতে হয়।'],['AI উত্তর দিচ্ছে না','অ্যাডমিনকে Pollinations কী যুক্ত করতে বলুন।']].map(([q,a])=>`<details class="c"><summary><b>${q}</b></summary><p>${a}</p></details>`).join('')}];
+P.faq=['❓','সাধারণ প্রশ্ন',m=>{m.innerHTML=[['প্রবেশ করতে পারছি না','অ্যাডমিনকে আপনার ডিভাইস আইডি বা টোকেন অনুমোদন করতে বলুন।'],['কিছু এলাকা দেখা যাচ্ছে না','আপনার অ্যাকাউন্টে শুধু অনুমোদিত এলাকা দেখায়।'],['স্লিপ কীভাবে প্রিন্ট করব','স্লিপ পেজে এলাকা ও টেমপ্লেট বাছুন, তারপর প্রিন্ট প্রিভিউ চাপুন। স্কেল ১০০% রাখুন।'],['QR স্ক্যান হচ্ছে না','ভালো প্রিন্টার ব্যবহার করুন এবং প্রতি পাতায় স্লিপ কমান।'],['SMS কি নিজে থেকে যায়','না। ফোনের SMS অ্যাপ খোলে, আপনাকে Send চাপতে হয়।'],['AI উত্তর দিচ্ছে না','অ্যাডমিনকে Pollinations কী যুক্ত করতে বলুন।']].map(([q,a])=>`<details class="c"><summary><b>${q}</b></summary><p>${a}</p></details>`).join('')}];
 
 /* deterrent only: browser code can always be read by a determined person */
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -662,7 +674,7 @@ const KB=`অ্যাপটি কী কাজে লাগে?|ভোটা�
 কীভাবে প্রবেশ করব?|“প্রবেশ করুন” চাপুন, অথবা অ্যাক্সেস টোকেন দিন।|প্রবেশ,কীভাবে
 টোকেন কোথায় পাব?|অ্যাপের অ্যাডমিনের কাছ থেকে নিন।|টোকেন,কোথায়
 টোকেন কাজ করছে না কেন?|টোকেন ভুল বা মেয়াদ শেষ হতে পারে। অ্যাডমিনকে জানান।|টোকেন,না
-আইপি অনুমোদন কী?|অনুমোদনহীন সংযোগে IP দেখায়; সেটি অ্যাডমিনকে পাঠান।|আইপি,অনুমোদন
+ডিভাইস অনুমোদন কী?|অনুমোদনহীন ডিভাইসে আইডি দেখায়; সেটি অ্যাডমিনকে পাঠান।|আইপি,অনুমোদন
 লগআউট কীভাবে করব?|সেটিংস পেজে “লগআউট” চাপুন।|লগআউট,কীভাবে
 হঠাৎ লগআউট হলো কেন?|অনুমোদন বাতিল হলে অ্যাপ নিজে থেকেই লক হয়।|হঠাৎ,লগআউট
 ড্যাশবোর্ডে কী থাকে?|ভোটার সংখ্যা, বিতরণ, বাকি, কাউন্টডাউন, আবহাওয়া ও কাজের তালিকা।|ড্যাশবোর্ড,কী
